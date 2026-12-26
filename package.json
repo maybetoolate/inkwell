@@ -1,0 +1,29 @@
+{
+  "name": "defer",
+  "version": "1.0.0",
+  "description": "Inkwell — a demo blog with Better Auth, Drizzle SQLite, GraphQL Yoga and Apollo",
+  "keywords": [],
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "pnpm -r run dev",
+    "build": "pnpm --filter client build",
+    "typecheck": "pnpm -r run typecheck",
+    "codegen": "pnpm --filter server schema:emit && pnpm --filter server codegen && pnpm --filter client codegen",
+    "lint": "pnpm --filter client lint",
+    "db:generate": "pnpm --filter server db:generate",
+    "db:migrate": "pnpm --filter server db:migrate",
+    "db:seed": "pnpm --filter server db:seed",
+    "db:studio": "pnpm --filter server db:studio"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.18.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.18.0"
+}

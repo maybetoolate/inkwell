@@ -1,0 +1,99 @@
+fragment PostSummaryFields on Post {
+  id
+  slug
+  title
+  excerpt
+  published
+  publishedAt
+  createdAt
+  updatedAt
+  readingTime
+  commentCount
+  viewerIsAuthor
+  author {
+    id
+    name
+    image
+  }
+}
+
+fragment CommentFields on Comment {
+  id
+  content
+  createdAt
+  viewerCanDelete
+  author {
+    id
+    name
+    image
+  }
+}
+
+query Posts {
+  posts {
+    ...PostSummaryFields
+  }
+}
+
+query MyPosts {
+  myPosts {
+    ...PostSummaryFields
+  }
+}
+
+query PostBySlug($slug: String!) {
+  post(slug: $slug) {
+    ...PostSummaryFields
+    content
+    ... @defer(label: "comments") {
+      comments {
+        ...CommentFields
+      }
+    }
+  }
+}
+
+query PostForEdit($slug: String!) {
+  post(slug: $slug) {
+    id
+    slug
+    title
+    content
+    published
+    viewerIsAuthor
+  }
+}
+
+mutation CreatePost($input: CreatePostInput!) {
+  createPost(input: $input) {
+    id
+    slug
+    title
+    published
+    updatedAt
+  }
+}
+
+mutation UpdatePost($id: ID!, $input: UpdatePostInput!) {
+  updatePost(id: $id, input: $input) {
+    id
+    slug
+    title
+    published
+    updatedAt
+  }
+}
+
+mutation DeletePost($id: ID!) {
+  deletePost(id: $id)
+}
+
+mutation AddComment($postId: ID!, $content: String!) {
+  addComment(postId: $postId, content: $content) {
+    ...CommentFields
+  }
+}
+
+mutation DeleteComment($id: ID!) {
+  deleteComment(id: $id)
+}

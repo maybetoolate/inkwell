@@ -1,0 +1,24 @@
+schema:
+  - ./src/graphql/modules/**/*.module.ts
+generates:
+  ./src/graphql/modules/:
+    preset: graphql-modules
+    presetConfig:
+      baseTypesPath: schema-types.ts
+      filename: resolvers.ts
+      cwd: .
+      requireRootResolvers: true
+      encapsulateModuleTypes: none
+    config:
+      useTypeImports: true
+      importExtension: .ts
+      enumsAsTypes: true
+      contextType: ../context.ts#ResolverContext
+      mapperTypeSuffix: Model
+      mappers:
+        Post: ../../domain/entities/post.ts#Post
+        Comment: ../../domain/entities/comment.ts#Comment
+        User: ../../domain/entities/user.ts#User
+    plugins:
+      - typescript
+      - typescript-resolvers

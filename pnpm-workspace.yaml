@@ -1,0 +1,16 @@
+packages:
+  - 'client'
+  - 'server'
+allowBuilds:
+  '@apollo/protobufjs': true
+  better-sqlite3: true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - hono@5.0.6
+permissions:
+  '@apollo/client':
+    skills: true
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills

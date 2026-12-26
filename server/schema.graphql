@@ -1,0 +1,71 @@
+directive @defer(if: Boolean! = true, label: String) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+type User {
+  id: ID!
+  name: String!
+  image: String
+
+  """Only visible when you are viewing your own account."""
+  email: String
+  createdAt: String!
+}
+
+type Query {
+  me: User
+
+  """Published posts, newest first."""
+  posts: [Post!]!
+
+  """Every post owned by the signed-in user, including drafts."""
+  myPosts: [Post!]!
+
+  """
+  A published post, or one of your own drafts. Returns null when not visible.
+  """
+  post(slug: String!): Post
+}
+
+type Post {
+  id: ID!
+  slug: String!
+  title: String!
+  excerpt: String!
+  content: String!
+  published: Boolean!
+  publishedAt: String
+  createdAt: String!
+  updatedAt: String!
+  readingTime: Int!
+  author: User!
+  comments: [Comment!]!
+  commentCount: Int!
+  viewerIsAuthor: Boolean!
+}
+
+input CreatePostInput {
+  title: String!
+  content: String!
+  published: Boolean = false
+}
+
+input UpdatePostInput {
+  title: String
+  content: String
+  published: Boolean
+}
+
+type Mutation {
+  createPost(input: CreatePostInput!): Post!
+  updatePost(id: ID!, input: UpdatePostInput!): Post!
+  deletePost(id: ID!): Boolean!
+  addComment(postId: ID!, content: String!): Comment!
+  deleteComment(id: ID!): Boolean!
+}
+
+type Comment {
+  id: ID!
+  content: String!
+  createdAt: String!
+  author: User!
+  viewerCanDelete: Boolean!
+}

@@ -1,0 +1,49 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node ./scripts/dev.mjs",
+    "start": "tsc && node --env-file-if-exists=.env ./dist/app.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "schema:emit": "tsx ./scripts/emit-schema.ts",
+    "codegen": "graphql-codegen --config codegen.yml",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env ./src/db/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env ./src/db/seed.ts",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@envelop/dataloader": "10.0.2",
+    "@envelop/graphql-jit": "12.0.2",
+    "@envelop/response-cache": "10.0.2",
+    "@hono/node-server": "^2.2.0",
+    "better-auth": "^1.7.32",
+    "better-sqlite3": "^13.2.0",
+    "dataloader": "^2.2.3",
+    "drizzle-orm": "^0.45.4",
+    "graphql": "^17.1.0",
+    "graphql-modules": "4.0.0",
+    "graphql-yoga": "^6.2.1",
+    "hono": "^5.0.6",
+    "pino": "10.4.0",
+    "reflect-metadata": "^0.2.2"
+  },
+  "devDependencies": {
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/graphql-modules-preset": "7.0.0",
+    "@graphql-codegen/typescript": "7.0.2",
+    "@graphql-codegen/typescript-resolvers": "7.0.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "~7.1.2"
+  }
+}
