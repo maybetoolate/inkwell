@@ -4,7 +4,7 @@ import process from "node:process";
 
 /**
  * Dev runner: compile once with tsc (so `emitDecoratorMetadata` is emitted),
- * then keep `tsc --watch` and `node --watch dist/app.js` running together.
+ * then keep `tsc --watch` and `node --watch dist/main.js` running together.
  */
 const serverDir = fileURLToPath(new URL("..", import.meta.url));
 const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
@@ -22,7 +22,7 @@ const children = [
   }),
   spawn(
     process.execPath,
-    ["--watch", "--env-file-if-exists=.env", "./dist/app.js"],
+    ["--watch", "--env-file-if-exists=.env", "./dist/main.js"],
     { cwd: serverDir, stdio: "inherit" },
   ),
 ];

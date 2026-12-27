@@ -11,6 +11,7 @@
     "dev": "pnpm -r run dev",
     "build": "pnpm --filter client build",
     "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r --if-present run test",
     "codegen": "pnpm --filter server schema:emit && pnpm --filter server codegen && pnpm --filter client codegen",
     "lint": "pnpm --filter client lint",
     "db:generate": "pnpm --filter server db:generate",
