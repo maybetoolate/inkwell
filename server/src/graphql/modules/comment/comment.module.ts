@@ -1,11 +1,6 @@
-import { CONTEXT, Scope, createModule, gql, type Provider } from "graphql-modules";
+import { createModule, gql } from "graphql-modules";
 import { CommentService } from "../../../services/comment.service.ts";
-import { requireUserId, type GraphQLContext } from "../../context.ts";
-import type {
-  MutationAddCommentArgs,
-  MutationDeleteCommentArgs,
-  ResolversParentTypes,
-} from "../schema-types.ts";
+import { requireUserId } from "../../context.ts";
 import type { Resolvers } from "./resolvers.ts";
 
 const typeDefs = gql`
@@ -23,73 +18,29 @@ const typeDefs = gql`
   }
 `;
 
-class CommentResolvers {
-  private readonly commentService: CommentService;
-  private readonly context: GraphQLContext;
-
-  constructor(comments: CommentService, context: GraphQLContext) {
-    this.commentService = comments;
-    this.context = context;
-  }
-
-  addComment(args: MutationAddCommentArgs) {
-    return this.commentService.add(requireUserId(this.context), args.postId, args.content);
-  }
-
-  deleteComment(args: MutationDeleteCommentArgs) {
-    return this.commentService.delete(requireUserId(this.context), args.id);
-  }
-
-  content(comment: ResolversParentTypes["Comment"]) {
-    return comment.content.toString();
-  }
-
-  createdAt(comment: ResolversParentTypes["Comment"]) {
-    return comment.createdAt.toISOString();
-  }
-
-  author(comment: ResolversParentTypes["Comment"]) {
-    return this.context.users.load(comment.authorId);
-  }
-
-  viewerCanDelete(comment: ResolversParentTypes["Comment"]) {
-    const viewer = this.context.session?.user;
-    if (!viewer) return false;
-    return this.commentService.canDelete(viewer.id, comment);
-  }
-}
-
-const providers: Provider[] = [
-  {
-    provide: CommentResolvers,
-    scope: Scope.Operation,
-    deps: [CommentService, CONTEXT],
-    useFactory: (comments: CommentService, context: GraphQLContext) =>
-      new CommentResolvers(comments, context),
-  },
-];
-
 const resolvers = {
   Mutation: {
-    addComment: (_parent, args, context) => context.injector.get(CommentResolvers).addComment(args),
+    addComment: (_parent, args, context) =>
+      context.injector.get(CommentService).add(requireUserId(context), args.postId, args.content),
 
     deleteComment: (_parent, args, context) =>
-      context.injector.get(CommentResolvers).deleteComment(args),
+      context.injector.get(CommentService).delete(requireUserId(context), args.id),
   },
 
   Comment: {
-    content: (comment, _args, context) => context.injector.get(CommentResolvers).content(comment),
-    createdAt: (comment, _args, context) =>
-      context.injector.get(CommentResolvers).createdAt(comment),
-    author: (comment, _args, context) => context.injector.get(CommentResolvers).author(comment),
-    viewerCanDelete: (comment, _args, context) =>
-      context.injector.get(CommentResolvers).viewerCanDelete(comment),
+    content: (comment) => comment.content.toString(),
+    createdAt: (comment) => comment.createdAt.toISOString(),
+    author: (comment, _args, context) => context.users.load(comment.authorId),
+    viewerCanDelete: (comment, _args, context) => {
+      const viewer = context.session?.user;
+      if (!viewer) return false;
+      return context.injector.get(CommentService).canDelete(viewer.id, comment);
+    },
   },
 } satisfies Resolvers;
 
 export const commentModule = createModule({
   id: "comments",
   typeDefs,
-  providers,
   resolvers,
 });

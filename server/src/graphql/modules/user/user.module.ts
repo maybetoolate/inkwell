@@ -1,6 +1,4 @@
-import { CONTEXT, Scope, createModule, gql, type Provider } from "graphql-modules";
-import type { GraphQLContext } from "../../context.ts";
-import type { ResolversParentTypes } from "../schema-types.ts";
+import { createModule, gql } from "graphql-modules";
 import type { Resolvers } from "./resolvers.ts";
 
 const typeDefs = gql`
@@ -18,51 +16,22 @@ const typeDefs = gql`
   }
 `;
 
-class UserResolvers {
-  private readonly context: GraphQLContext;
-
-  constructor(context: GraphQLContext) {
-    this.context = context;
-  }
-
-  me() {
-    if (!this.context.session) return null;
-    const userId = this.context.session.user.id;
-    return this.context.users.load(userId);
-  }
-
-  email(parent: ResolversParentTypes["User"]) {
-    return parent.emailFor(this.context.session?.user.id);
-  }
-
-  createdAt(parent: ResolversParentTypes["User"]) {
-    return parent.createdAt.toISOString();
-  }
-}
-
-const providers: Provider[] = [
-  {
-    provide: UserResolvers,
-    scope: Scope.Operation,
-    deps: [CONTEXT],
-    useFactory: (context: GraphQLContext) => new UserResolvers(context),
-  },
-];
-
 const resolvers = {
   Query: {
-    me: (_parent, _args, context) => context.injector.get(UserResolvers).me(),
+    me: (_parent, _args, context) => {
+      const userId = context.session?.user.id;
+      return userId ? context.users.load(userId) : null;
+    },
   },
 
   User: {
-    email: (parent, _args, context) => context.injector.get(UserResolvers).email(parent),
-    createdAt: (parent, _args, context) => context.injector.get(UserResolvers).createdAt(parent),
+    email: (user, _args, context) => user.emailFor(context.session?.user.id),
+    createdAt: (user) => user.createdAt.toISOString(),
   },
 } satisfies Resolvers;
 
 export const userModule = createModule({
   id: "users",
   typeDefs,
-  providers,
   resolvers,
 });
