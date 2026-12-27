@@ -4,14 +4,14 @@ A small editorial demo blog — read slowly, write often. Inkwell pairs a **Bett
 
 ## Stack
 
-| Layer   | Tools                                                                                                                                                                                               |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API     | Hono 5 on `@hono/node-server`, GraphQL Yoga 6, GraphQL Modules 4, Envelop `useDataLoader` + `useGraphQlJit` + `useResponseCache`, GraphQL 17 (with incremental delivery), Node 24 native TypeScript |
-| Auth    | Better Auth 1.7 (`emailAndPassword`, 7-day cookie sessions) via `drizzleAdapter`                                                                                                                    |
-| Data    | SQLite (`better-sqlite3`), Drizzle ORM, drizzle-kit migrations                                                                                                                                      |
-| Logging | Pino 10 structured JSON logs behind a `Logger` port (`LOG_LEVEL`, default `debug`)                                                                                                                  |
-| Web     | React 19, Vite 8, Apollo Client 4 (`GraphQL17Alpha9Handler`), React Router 7, Better Auth React client                                                                                              |
-| Codegen | GraphQL Code Generator 8 (`typescript`, `typescript-resolvers`, `typescript-operations`, `typed-document-node`, `graphql-modules` preset)                                                           |
+| Layer   | Tools                                                                                                                                                                                                            |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API     | Hono 5 on `@hono/node-server`, GraphQL Yoga 6, GraphQL Modules 4, Envelop `useDataLoader` + `useGraphQlJit` + `useResponseCache`, GraphQL 17 (with incremental delivery), Node 24, `tsx` dev watch / `tsc` build |
+| Auth    | Better Auth 1.7 (`emailAndPassword`, 7-day cookie sessions) via `drizzleAdapter`                                                                                                                                 |
+| Data    | SQLite (`better-sqlite3`), Drizzle ORM, drizzle-kit migrations                                                                                                                                                   |
+| Logging | Pino 10 structured JSON logs behind a `Logger` port (`LOG_LEVEL`, default `debug`)                                                                                                                               |
+| Web     | React 19, Vite 8, Apollo Client 4 (`GraphQL17Alpha9Handler`), React Router 7, Better Auth React client                                                                                                           |
+| Codegen | GraphQL Code Generator 8 (`typescript`, `typescript-resolvers`, `typescript-operations`, `typed-document-node`, `graphql-modules` preset)                                                                        |
 
 ## Features
 
@@ -40,7 +40,7 @@ pnpm dev
 - Better Auth: <http://localhost:4000/api/auth>
 - Health check: <http://localhost:4000/api/health>
 
-On first boot the server creates `server/data/blog.db`, applies the migrations in `server/drizzle/`, and seeds demo content if there are no posts yet. `pnpm dev` runs the API (`node --watch`) and Vite in parallel.
+On first boot the server creates `server/data/blog.db`, applies the migrations in `server/drizzle/`, and seeds demo content if there are no posts yet. `pnpm dev` runs the API (`tsx watch`) and Vite in parallel.
 
 ### Demo accounts
 
@@ -58,17 +58,24 @@ The **Sign in → Try the demo account** button signs in as Maya.
 
 Run from the repository root:
 
-| Script             | Description                                                                                                      |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`         | Start API (port 4000) and Vite dev server (port 5173) together                                                   |
-| `pnpm build`       | Type-check and build the client into `client/dist`                                                               |
-| `pnpm typecheck`   | Type-check server and client                                                                                     |
-| `pnpm codegen`     | Emit the composed GraphQL SDL, then regenerate server schema/resolver types and client operation types/documents |
-| `pnpm lint`        | Lint the client with oxlint                                                                                      |
-| `pnpm db:generate` | Generate a new Drizzle migration after editing `server/src/db/schema.ts`                                         |
-| `pnpm db:migrate`  | Apply pending migrations                                                                                         |
-| `pnpm db:seed`     | Seed demo content if the posts table is empty                                                                    |
-| `pnpm db:studio`   | Open Drizzle Studio                                                                                              |
+| Script                                | Description                                                                                                      |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                            | Start API (port 4000) and Vite dev server (port 5173) together                                                   |
+| `pnpm dev:server` / `pnpm dev:client` | Start only the API watcher (`tsx watch`) or only Vite                                                            |
+| `pnpm build`                          | Build the server (`server/dist`) and type-check/build the client (`client/dist`)                                 |
+| `pnpm start`                          | Compile and start the API from `server/dist/main.js`                                                             |
+| `pnpm clean`                          | Remove build output from both workspaces                                                                         |
+| `pnpm typecheck`                      | Type-check server sources, CLI scripts, tests, and the client                                                    |
+| `pnpm test`                           | Run the server test suite (`node:test` via `tsx`)                                                                |
+| `pnpm lint`                           | Lint server and client with oxlint                                                                               |
+| `pnpm format` / `pnpm format:check`   | Format the repository with Prettier / verify formatting                                                          |
+| `pnpm check`                          | Run typecheck, lint, format check, tests, and codegen drift check                                                |
+| `pnpm codegen`                        | Emit the composed GraphQL SDL, then regenerate server schema/resolver types and client operation types/documents |
+| `pnpm codegen:check`                  | Regenerate and fail if committed generated files are stale                                                       |
+| `pnpm db:generate`                    | Generate a new Drizzle migration after editing `server/src/db/schema.ts`                                         |
+| `pnpm db:migrate`                     | Apply pending migrations                                                                                         |
+| `pnpm db:seed`                        | Seed demo content if the posts table is empty                                                                    |
+| `pnpm db:studio`                      | Open Drizzle Studio                                                                                              |
 
 To preview a production client build locally: `pnpm build && pnpm --filter client preview`. The preview server reuses the same `/api` and `/graphql` proxy.
 
@@ -104,10 +111,11 @@ In the default setup the browser only talks to the Vite origin and Vite proxies 
 │   ├── schema.graphql               # composed SDL emitted from GraphQL modules (generated)
 │   ├── codegen.yml                  # server module schema/resolver codegen (graphql-modules preset)
 │   ├── scripts/
-│   │   ├── dev.mjs                  # compiles with tsc --watch and runs node --watch
 │   │   └── emit-schema.ts           # composes modules and prints server/schema.graphql
+│   ├── test/                        # node:test suite + in-memory Database/app helpers
 │   └── src/
-│       ├── app.ts                   # Hono HTTP server + Yoga setup + request logging
+│       ├── main.ts                  # entrypoint: runtime, migrate, seed, listen, shutdown
+│       ├── app.ts                   # createApp(): Hono routes + Yoga setup + request logging
 │       ├── runtime.ts               # main composition root: database + auth + logger + container
 │       ├── container.ts             # builds services from the Database port and adapters
 │       ├── auth.ts                  # Better Auth factory bound to the active ORM
@@ -116,12 +124,12 @@ In the default setup the browser only talks to the Vite origin and Vite proxies 
 │       │   ├── errors.ts            # DomainError base + Validation/NotFound/Forbidden/...
 │       │   ├── entities/            # User, Post, Comment (invariants, visibility, ownership)
 │       │   └── value-objects/       # PostTitle, PostContent, CommentContent, Slug
-│       ├── repositories/            # persistence ports (abstract classes / interfaces) + Drizzle adapters
+│       ├── repositories/            # persistence ports + Drizzle adapters
 │       │   ├── repositories.ts      # Repositories bundle a Database must provide
-│       │   ├── *.repository.ts      # ports services depend on (abstract classes when used as DI tokens)
+│       │   ├── *.repository.ts      # persistence contracts expressed with domain entities
 │       │   └── drizzle/             # Drizzle*Repository implementations, BaseDrizzleRepository, row ↔ entity mapping
 │       ├── services/                # use-case contracts + default implementations (PostService, CommentService, ...)
-│       │   ├── ports.ts             # Clock, IdGenerator, UserRegistrar, Logger contracts (abstract classes for DI tokens)
+│       │   ├── ports.ts             # Clock, IdGenerator, UserRegistrar, Logger contracts
 │       │   └── seed.service.ts      # idempotent demo content
 │       ├── infrastructure/          # adapters for the service and database ports
 │       │   ├── system-clock.ts
@@ -129,10 +137,9 @@ In the default setup the browser only talks to the Vite origin and Vite proxies 
 │       │   ├── better-auth-user-registrar.ts
 │       │   ├── pino-logger.ts       # PinoLogger implements the Logger port
 │       │   └── database/
-│       │       ├── sqlite-database.ts   # SqliteDatabase implements Database
-│       │       └── drizzle-sqlite.token.ts  # DrizzleSqlite token for the ORM handle
+│       │       └── sqlite-database.ts   # SqliteDatabase implements Database
 │       ├── graphql/                 # transport layer built with GraphQL Modules
-│       │   ├── application.ts       # createGraphQL(container, orm): compose modules, bind providers, register plugins
+│       │   ├── application.ts       # createGraphQL(container): bind container services, register plugins
 │       │   ├── context.ts           # request session + per-request DataLoaders + requireUserId
 │       │   ├── loaders.ts           # DataLoader factories for users, post comments, comment counts
 │       │   ├── jit.ts               # conditional JIT enablement (skips @defer/@stream operations)
@@ -156,9 +163,9 @@ In the default setup the browser only talks to the Vite origin and Vite proxies 
     ├── codegen.yml                # client typed-document codegen config
     └── src/
         ├── App.tsx                  # routes
-        ├── components/              # header, footer, covers, cards, dialogs, states
+        ├── components/              # header, footer, comments, editor form, covers, cards, dialogs, states
         ├── pages/                   # Home, Post, Editor, Dashboard, SignIn, SignUp, NotFound
-        ├── lib/                     # Apollo client, auth client, GraphQL operations + generated.ts (`graphql/`), formatting
+        ├── lib/                     # Apollo client, auth actions/client, GraphQL operations + generated.ts (`graphql/`), formatting
         └── styles/                  # design tokens + per-area CSS
 ```
 
@@ -166,16 +173,16 @@ In the default setup the browser only talks to the Vite origin and Vite proxies 
 
 The API follows a layered, dependency-inverted design. Each layer only depends on the one below it, and inner layers know nothing about GraphQL, Drizzle, or HTTP.
 
-| Layer                   | Responsibility                                                                                                                                                | Key types                                                                                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domain                  | Business invariants and derived data; no I/O                                                                                                                  | `Post`, `Comment`, `User`, `PostTitle`, `PostContent`, `CommentContent`, `Slug`, `DomainError` subclasses                                             |
-| Database port           | Engine-neutral lifecycle + repository provisioning                                                                                                            | `Database` (`location`, `repositories`, `migrate()`, `close()`)                                                                                       |
-| Repositories (ports)    | Persistence contracts expressed in domain entities                                                                                                            | `PostRepository`, `CommentRepository`, `UserRepository`, `SessionRepository`, `Repositories`                                                          |
-| Repositories (adapters) | Drizzle/SQLite queries and row ↔ entity mapping                                                                                                               | `DrizzlePostRepository`, `DrizzleCommentRepository`, ... extending `BaseDrizzleRepository`                                                            |
-| Services                | One class per use-case area; orchestrates repos and domain objects                                                                                            | `PostService`, `CommentService`, `UserService`, `SeedService`                                                                                         |
-| Infrastructure          | Adapters for side effects and engines                                                                                                                         | `SqliteDatabase`, `SystemClock`, `CryptoIdGenerator`, `BetterAuthUserRegistrar`, `PinoLogger`                                                         |
-| Runtime                 | Composition root; the only module choosing concrete infrastructure                                                                                            | `createRuntime()`                                                                                                                                     |
-| GraphQL                 | GraphQL Modules: per-domain SDL + DI-wired resolver classes; Envelop `useLogger` + `useErrorHandler` + `useDataLoader` + `useGraphQlJit` + `useResponseCache` | `sharedModule`, `userModule`, `postModule`, `commentModule`, `GraphQLLoaders`, `shouldUseGraphQLJit`, `createGraphQLResponseCache`, `createGraphQL()` |
+| Layer                   | Responsibility                                                                                                                                          | Key types                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain                  | Business invariants and derived data; no I/O                                                                                                            | `Post`, `Comment`, `User`, `PostTitle`, `PostContent`, `CommentContent`, `Slug`, `DomainError` subclasses                                             |
+| Database port           | Engine-neutral lifecycle + repository provisioning                                                                                                      | `Database` (`location`, `repositories`, `migrate()`, `close()`)                                                                                       |
+| Repositories (ports)    | Persistence contracts expressed in domain entities                                                                                                      | `PostRepository`, `CommentRepository`, `UserRepository`, `SessionRepository`, `Repositories`                                                          |
+| Repositories (adapters) | Drizzle/SQLite queries and row ↔ entity mapping                                                                                                         | `DrizzlePostRepository`, `DrizzleCommentRepository`, ... extending `BaseDrizzleRepository`                                                            |
+| Services                | One class per use-case area; orchestrates repos and domain objects                                                                                      | `PostService`, `CommentService`, `UserService`, `SeedService`                                                                                         |
+| Infrastructure          | Adapters for side effects and engines                                                                                                                   | `SqliteDatabase`, `SystemClock`, `CryptoIdGenerator`, `BetterAuthUserRegistrar`, `PinoLogger`                                                         |
+| Runtime                 | Composition root; the only module choosing concrete infrastructure                                                                                      | `createRuntime()`                                                                                                                                     |
+| GraphQL                 | GraphQL Modules: per-domain SDL + plain resolver maps; Envelop `useLogger` + `useErrorHandler` + `useDataLoader` + `useGraphQlJit` + `useResponseCache` | `sharedModule`, `userModule`, `postModule`, `commentModule`, `GraphQLLoaders`, `shouldUseGraphQLJit`, `createGraphQLResponseCache`, `createGraphQL()` |
 
 - **Value objects validate themselves.** `new PostTitle(raw)`, `new PostContent(raw)` and friends trim and enforce length limits (3–120 title, 20–50,000 content, 1–2,000 comment) by throwing `ValidationError`. An instance is always valid, so services never repeat checks. `PostContent` also derives `excerpt`, `wordCount`, and `readingTime`; `Slug` owns slug generation and suffixing.
 - **Entities own behaviour.** `Post` decides who can see a draft (`isVisibleTo`), who owns it (`isAuthoredBy`), and how edits affect publishing (`applyUpdate`: first publish sets `publishedAt`, unpublishing clears it, re-publishing keeps the original date). `Comment.canBeDeletedBy` encodes the author-or-post-owner rule. `User.emailFor` hides emails from everyone but the owner.
@@ -184,12 +191,20 @@ The API follows a layered, dependency-inverted design. Each layer only depends o
 - **Dependency injection through constructors.** Services receive their collaborators (`PostRepository`, `Clock`, `IdGenerator`, `Logger`) as constructor parameters. `createContainer(database, options)` builds the object graph and `createRuntime()` selects the concrete `Database`, auth adapter, and `PinoLogger`; `options` accepts substitute repositories/adapters/loggers for tests.
 - **Granular error types.** `ValidationError`, `UnauthenticatedError`, `ForbiddenError`, `NotFoundError`, and `InternalError` extend `DomainError` and carry their GraphQL error code. Resolvers let domain errors propagate without per-resolver wrappers; `graphql/errors.ts` supplies Yoga's custom `maskedErrors.maskError`, which unwraps `DomainError` into a client-visible `GraphQLError` with `extensions.code` while delegating all other errors to Yoga's default masking. Throwing a typed error from any entity, service, or adapter therefore produces a consistent response without exposing unexpected failures.
 - **Structured logging through a port.** Services depend on the small `Logger` contract in `services/ports.ts`; `PinoLogger` is the infrastructure adapter that emits newline-delimited JSON. `createRuntime()` injects it into every service, `app.ts` logs HTTP requests and session resolution, and `createGraphQL()` registers Envelop's `useLogger` plugin (re-exported by `graphql-yoga`) for execution start/end events plus `useErrorHandler` to log GraphQL errors across parse, validation, context, and execution phases with their `extensions.code`. Both route through the same `Logger`. Yoga's built-in logger is disabled so all server logs share the Pino configuration (`LOG_LEVEL`, default `debug`). Pass `createRuntime({ logger })` to substitute a test logger.
-- **GraphQL Modules DI composes the transport layer.** Each domain has a `graphql-modules` module with its own SDL and resolvers, while `shared` owns the `@defer` directive. `postModule` owns its persistence and service bindings (`{ provide: PostRepository, useClass: DrizzlePostRepository }`, `{ provide: PostService, useClass: DefaultPostService }`), and `commentModule` owns its own (`{ provide: CommentRepository, useClass: DrizzleCommentRepository }`, `{ provide: CommentService, useClass: DefaultCommentService }`), so each module owns its domain tokens and sibling modules cannot resolve them unless explicitly global. `DefaultPostService` / `DefaultCommentService` are `@Injectable()` classes whose constructors receive the abstract `PostRepository`, `CommentRepository`, `Clock`, `IdGenerator`, and `Logger` classes positionally: no `@Inject` is needed for class tokens because graphql-modules reads constructor parameter types from `design:paramtypes` metadata (`emitDecoratorMetadata`) via `reflect-metadata`. Since `DefaultCommentService` also needs `PostRepository`, the Drizzle repository adapters are `@Injectable({ global: true })`, putting their bindings in graphql-modules' global provider map so any module injector resolves the instance from its owning module. `createGraphQL(container, orm)` binds the runtime's raw Drizzle SQLite handle directly as `{ provide: DrizzleSqlite, useValue: orm }` and adds application-level class providers for the shared side-effect ports (`Clock` → `SystemClock`, `IdGenerator` → `CryptoIdGenerator`, `Logger` → `PinoLogger`), resolving critical providers eagerly at boot so a missing binding fails startup. The Drizzle repository adapters receive the handle with `@Inject(DrizzleSqlite)`; `createRuntime()` owns the connection's lifecycle. Module injectors inherit these application providers. The posts module uses a plain resolver map that reads `context.injector.get(PostService)` and request context (`session`, DataLoaders) directly; the comment and user modules use an operation-scoped resolver class whose factory provider injects the `CommentService` class token and GraphQL Modules' built-in `CONTEXT` token, with the thin resolver map resolving that instance from `context.injector`. Resolvers never import the container or infrastructure. Class providers rely on `experimentalDecorators`, `emitDecoratorMetadata`, and the `reflect-metadata` shim, so the server compiles with `tsc` (`dev` runs `tsc --watch` with `node --watch dist/app.js`) instead of a metadata-stripping transpiler like tsx. `createGraphQL()` hands the application to `useGraphQLModulesWithLifecycle` (a small Envelop plugin in `graphql/modules-plugin.ts`), which registers the schema and manages operation-scoped injectors. Unlike `@envelop/graphql-modules@10`, it keeps the operation context alive until a `@defer`/`@stream` incremental stream finishes, so deferred resolvers still see the session and request loaders. Yoga keeps HTTP, validation, GraphiQL, and multipart delivery.
+- **GraphQL Modules composes the transport layer.** Each domain has a `graphql-modules` module with its own SDL and a plain resolver map, while `shared` owns the `@defer` directive. Modules keep only schema and resolvers; `createGraphQL(container)` binds the container-built services, repositories, and side-effect ports as application-level values and resolves critical providers eagerly at boot so a missing binding fails startup. Because the container is the single composition root, test overrides and alternate adapters flow unchanged into resolvers, DataLoaders, and seeding. Resolvers read request context (`session`, DataLoaders) and domain services via `context.injector.get(...)`, and never import the container or infrastructure. This needs no decorators or metadata shims, so dev runs with `tsx watch` and production builds with plain `tsc`; `createRuntime()` owns the connection lifecycle. `createGraphQL()` hands the application to `useGraphQLModulesWithLifecycle` (a small Envelop plugin in `graphql/modules-plugin.ts`), which registers the schema and manages operation-scoped injectors. Unlike `@envelop/graphql-modules@10`, it keeps the operation context alive until a `@defer`/`@stream` incremental stream finishes, so deferred resolvers still see the session and request loaders. Yoga keeps HTTP, validation, GraphiQL, and multipart delivery.
 - **Request-scoped batching with DataLoader.** `createGraphQL()` registers `@envelop/dataloader`'s `useDataLoader` for `users`, `commentsByPost`, and `commentCountByPost`. Each request builds fresh loaders and extends the Envelop/Yoga context before execution, so `Post.author`, `Post.comments`, `Post.commentCount`, `Comment.author`, and `me` read `context.users`, `context.commentsByPost`, and `context.commentCountByPost` instead of doing per-row lookups. Loaders delegate to batched use cases and repository methods (`UserService.getByIds` with `inArray`; `CommentService.listByPosts` / `countByPosts` with `inArray` + `groupBy`), cache within the operation, and return results in key order. Missing authors still surface the same `NOT_FOUND` error and message.
 - **JIT compilation with `@defer` preserved.** `createGraphQL()` registers `@envelop/graphql-jit`'s `useGraphQlJit`, which compiles query documents with `graphql-jit` and attaches a fast `stringify` serializer that Yoga uses for the response. Because `graphql-jit` ignores `@defer`/`@stream` and would flatten an incremental operation into one response, `enableIf` calls `shouldUseGraphQLJit` (`graphql/jit.ts`) to inspect the document and skip JIT whenever those directives are present; those requests stay on GraphQL 17's incremental executor, while normal queries and mutations use the JIT path. The plugin is registered before `useGraphQLModulesWithLifecycle` so the operation controller and `AsyncLocalStorage` frame still wrap the JIT executor and injectors, sessions, and loaders stay available. Compilation failures are logged through Pino, and each request logs its JIT selection at `debug`.
 - **Viewer-scoped response cache with mutation invalidation.** `createGraphQLResponseCache` (`graphql/cache.ts`) owns one process-wide in-memory LRU cache (`@envelop/response-cache`, max 1,000 entries) and registers `useResponseCache` after the lifecycle plugin so it wraps the final executor. Cache keys include the operation document, operation name, variables and the signed-in user id (`context.session?.user.id ?? null`), giving anonymous and each authenticated viewer independent entries so `me.email`, `myPosts`, drafts and `viewerIsAuthor` never leak across sessions. Successful results live for `RESPONSE_CACHE_TTL_MS` (5 minutes); responses with errors are never cached, and introspection stays uncached through the plugin's default schema-coordinate TTL. `includeExtensionMetadata` exposes `extensions.responseCache` (`hit`, `didCache`, `ttl`, `invalidatedEntities`) for debugging. A companion plugin invalidates affected entity typenames after mutations (`createPost`/`updatePost` → `Post`; comment and delete mutations → `Post` + `Comment`) in addition to the plugin's automatic selected-entity invalidation, covering list membership changes and boolean-returning deletes that a mutation result cannot describe; invalidations log at `debug`. For `@defer` operations the plugin merges and caches the completed result, and a small sanitizer strips the cache's injected tracking fields from outgoing incremental patches. The store is in-memory and per process — horizontal scaling needs a shared `Cache` implementation or longer-lived invalidation strategy.
 
-**Adding a feature** (for example, tags) touches one file per layer: value object/entity behaviour in `domain/`, a method on the repository interface plus its Drizzle adapter, a use case in the service, and a module in `graphql/modules/` (SDL + thin resolvers) registered in `graphql/application.ts` (plus a token if it needs a new service). No layer needs to know how the others are implemented.
+**Adding a feature** (for example, tags) touches one file per layer:
+
+1. Add value-object/entity behaviour in `domain/`.
+2. Add methods to the repository port and its Drizzle adapter (`repositories/`).
+3. Add use cases to the service (`services/`), adding the service to `Container`/`Services` in `container.ts` if it is new.
+4. Add a GraphQL module (`graphql/modules/<name>/`) with SDL and thin resolver map, list it in `graphql/modules/index.ts`, and bind any new service/repository tokens in `createGraphQL()`.
+5. Add a client operation to `client/src/lib/graphql/operations.graphql`, then run `pnpm codegen` and `pnpm check`.
+
+No layer needs to know how the others are implemented.
 
 ### Changing the database
 
@@ -201,16 +216,20 @@ The dependency direction is `GraphQL modules → Services → repository + Datab
 4. Build the matching auth adapter (`drizzleAdapter(orm, { provider: "pg", schema })`) and select both in `runtime.ts`: construct the new database, pass it into `createContainer`, and wire the registrar to the new auth instance.
 5. Point `db/migrate.ts` at the same runtime (it already goes through `createRuntime()` → `database.migrate()`).
 
-Nothing in `domain/`, `services/`, `container.ts`, `graphql/`, `app.ts`, or the client changes. For tests, skip all of the above and pass a `Database` fake or `ContainerOptions.repositories` overrides to `createContainer`.
+Nothing in `domain/`, `services/`, `container.ts`, `graphql/`, `app.ts`, `main.ts`, or the client changes.
+
+### Testing
+
+Server tests use Node's built-in test runner through `tsx` (`pnpm test`). `server/test/helpers/in-memory-database.ts` implements the entire `Database` port in memory, and `createTestHarness()` in `server/test/helpers/test-app.ts` builds the Hono/Yoga app with a fake auth session, fixed clock/ids, and captured logger. `postGraphQL()` sends requests through `app.request()` without opening a port or SQLite connection, so tests run fast and deterministically. Use the same helpers to cover new resolvers, services, or routes.
 
 ### Request flow
 
 1. A single Hono app served by `@hono/node-server` handles every request: `/api/health` returns JSON, `/api/auth/*` goes to `auth.handler`, `/graphql` goes to GraphQL Yoga, and everything else is 404. Middleware logs each request at `debug` when it arrives and at `info`/`warn`/`error` with status and duration when it completes.
-2. Yoga builds a context from `auth.api.getSession({ headers })` (logged at `debug` with the resolved user id); Envelop's `useDataLoader` plugins extend that context with fresh request-scoped loaders (`users`, `commentsByPost`, `commentCountByPost`). Before execution, `useResponseCache` looks up a viewer-scoped key: a hit returns the cached result (with `extensions.responseCache`) without invoking resolvers, mutations or JIT. On a miss, `useGraphQlJit` swaps in the compiled `graphql-jit` executor for non-incremental operations; if the document uses `@defer` or `@stream`, GraphQL 17's incremental executor stays in place. Execution then enters GraphQL Modules, which creates an operation-scoped injector per module; each resolver class receives the injected services and `CONTEXT` (session + loaders), calls `requireUserId(...)` for protected operations, and lets domain errors propagate to Yoga's `maskError` hook. Successful query results are stored for the viewer, and mutations clear affected entity types. The operation context stays alive through `@defer` incremental delivery, so deferred comment resolvers reuse the same request loaders and viewer session; after completion the merged result is cached and served as a regular JSON response on subsequent hits.
+2. Yoga builds a context from `auth.api.getSession({ headers })` (logged at `debug` with the resolved user id); Envelop's `useDataLoader` plugins extend that context with fresh request-scoped loaders (`users`, `commentsByPost`, `commentCountByPost`). Before execution, `useResponseCache` looks up a viewer-scoped key: a hit returns the cached result (with `extensions.responseCache`) without invoking resolvers, mutations or JIT. On a miss, `useGraphQlJit` swaps in the compiled `graphql-jit` executor for non-incremental operations; if the document uses `@defer` or `@stream`, GraphQL 17's incremental executor stays in place. Execution then enters GraphQL Modules, which creates an operation-scoped injector per module; each resolver map reads services via `context.injector.get(...)` and request state (`session` + loaders) from `context`, calls `requireUserId(...)` for protected operations, and lets domain errors propagate to Yoga's `maskError` hook. Successful query results are stored for the viewer, and mutations clear affected entity types. The operation context stays alive through `@defer` incremental delivery, so deferred comment resolvers reuse the same request loaders and viewer session; after completion the merged result is cached and served as a regular JSON response on subsequent hits.
 3. Services load or build domain entities, enforce authorization through entity methods, and persist through repository interfaces; they emit `debug` logs for reads and writes. The Drizzle adapters are the only code that writes SQL.
 4. Better Auth uses the Drizzle adapter over the same SQLite database, so sessions and blog data share one file and one migration history. Seeding runs through `SeedService`, which registers demo authors via the `UserRegistrar` adapter and creates posts/comments as entities.
 5. Apollo Client sends cookies (`credentials: "include"`) and handles the `multipart/mixed` incremental response used by the `... @defer(label: "comments")` fragment on `Post`.
-6. After sign-in/sign-out the client calls `apolloClient.clearStore()` so viewer-specific fields (`myPosts`, `viewerIsAuthor`, `viewerCanDelete`) are refetched for the new identity.
+6. `client/src/lib/auth-actions.ts` wraps sign-in/sign-up/sign-out and calls `apolloClient.clearStore()` after successful identity changes so viewer-specific fields (`myPosts`, `viewerIsAuthor`, `viewerCanDelete`) are refetched for the new identity.
 
 ### GraphQL operations
 
@@ -224,7 +243,7 @@ Run `pnpm codegen` after changing a module's SDL/resolvers or a client operation
 2. Server codegen (`server/codegen.yml`) reads the module SDL files through the `graphql-modules` preset and runs `typescript-resolvers`. It writes `server/src/graphql/modules/schema-types.ts` (shared schema types, resolver argument/context types, and resolver types mapped to the `Post`, `Comment`, and `User` domain entities with `ResolverContext` as the context) plus a generated `resolvers.ts` per module exposing that module's scoped `Resolvers` interface. Each module's resolver map is checked with `satisfies Resolvers`, so callback parent, argument, context, and return types are inferred from the generated schema types instead of being annotated by hand.
 3. Client codegen (`client/codegen.yml`) reads the same SDL and the source documents in `client/src/lib/graphql/operations.graphql`, writing `client/src/lib/graphql/generated.ts`: operation result/variable types, input types, and `TypedDocumentNode` constants (`PostsDocument`, `PostBySlugDocument`, ...). Pages import the typed documents from `lib/graphql` and let Apollo hooks infer data and variables from them.
 
-The emitted `server/schema.graphql`, `server/src/graphql/modules/schema-types.ts`, the per-module generated `resolvers.ts` files, and `client/src/lib/graphql/generated.ts` are checked in so builds and type-checks work without running codegen first.
+The emitted `server/schema.graphql`, `server/src/graphql/modules/schema-types.ts`, the per-module generated `resolvers.ts` files, and `client/src/lib/graphql/generated.ts` are checked in so builds and type-checks work without running codegen first. `pnpm codegen:check` (also part of `pnpm check`) reruns codegen and fails when any generated file is stale.
 
 ## Resetting the demo
 
