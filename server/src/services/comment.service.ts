@@ -1,5 +1,3 @@
-import "reflect-metadata";
-import { Injectable } from "graphql-modules";
 import { Comment } from "../domain/entities/comment.ts";
 import { ForbiddenError, NotFoundError } from "../domain/errors.ts";
 import { CommentContent } from "../domain/value-objects/comment-content.ts";
@@ -22,7 +20,6 @@ export abstract class CommentService {
 }
 
 /** Use cases for reading, adding and removing comments. */
-@Injectable()
 export class DefaultCommentService extends CommentService {
   private readonly comments: CommentRepository;
   private readonly posts: PostRepository;

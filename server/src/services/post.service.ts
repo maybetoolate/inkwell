@@ -1,5 +1,3 @@
-import "reflect-metadata";
-import { Injectable } from "graphql-modules";
 import { Post, type UpdatePostInput } from "../domain/entities/post.ts";
 import { ForbiddenError, NotFoundError, ValidationError } from "../domain/errors.ts";
 import { PostContent } from "../domain/value-objects/post-content.ts";
@@ -28,7 +26,6 @@ export abstract class PostService {
 }
 
 /** Use cases for writing, editing, publishing and reading posts. */
-@Injectable()
 export class DefaultPostService extends PostService {
   private readonly posts: PostRepository;
   private readonly clock: Clock;

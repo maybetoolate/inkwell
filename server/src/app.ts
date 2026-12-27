@@ -1,4 +1,3 @@
-import "reflect-metadata";
 import { serve } from "@hono/node-server";
 import { createYoga } from "graphql-yoga";
 import { Hono } from "hono";
@@ -16,7 +15,7 @@ await database.migrate();
 logger.debug("Database migrations complete", { database: database.location });
 const seeded = await container.services.seed.seedIfEmpty();
 
-const { plugins } = createGraphQL(container, database.orm);
+const { plugins } = createGraphQL(container);
 
 const yoga = createYoga<{ request: Request }, RequestContext>({
   plugins,

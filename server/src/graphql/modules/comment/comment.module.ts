@@ -1,7 +1,5 @@
 import { CONTEXT, Scope, createModule, gql, type Provider } from "graphql-modules";
-import { CommentRepository } from "../../../repositories/comment.repository.ts";
-import { DrizzleCommentRepository } from "../../../repositories/drizzle/drizzle-comment.repository.ts";
-import { CommentService, DefaultCommentService } from "../../../services/comment.service.ts";
+import { CommentService } from "../../../services/comment.service.ts";
 import { requireUserId, type GraphQLContext } from "../../context.ts";
 import type {
   MutationAddCommentArgs,
@@ -99,10 +97,6 @@ const resolvers = {
 export const commentModule = createModule({
   id: "comments",
   typeDefs,
-  providers: [
-    { provide: CommentRepository, useClass: DrizzleCommentRepository },
-    { provide: CommentService, useClass: DefaultCommentService },
-    ...providers,
-  ],
+  providers,
   resolvers,
 });

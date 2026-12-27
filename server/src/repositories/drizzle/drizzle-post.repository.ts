@@ -1,8 +1,5 @@
-import "reflect-metadata";
 import { count, desc, eq } from "drizzle-orm";
-import { Inject, Injectable } from "graphql-modules";
 import type { SqliteOrm } from "../../db/index.ts";
-import { DrizzleSqlite } from "../../infrastructure/database/drizzle-sqlite.token.ts";
 import { posts, type PostRow } from "../../db/schema.ts";
 import { Post } from "../../domain/entities/post.ts";
 import { InternalError } from "../../domain/errors.ts";
@@ -12,14 +9,12 @@ import { PostTitle } from "../../domain/value-objects/post-title.ts";
 import { BaseDrizzleRepository } from "./base.repository.ts";
 import type { PostRepository } from "../post.repository.ts";
 
-/** Drizzle/SQLite adapter for {@link PostRepository}. Global so modules that
- * depend on posts (e.g. comments) resolve the same binding from postModule. */
-@Injectable({ global: true })
+/** Drizzle/SQLite adapter for {@link PostRepository}. */
 export class DrizzlePostRepository
   extends BaseDrizzleRepository
   implements PostRepository
 {
-  constructor(@Inject(DrizzleSqlite) orm: SqliteOrm) {
+  constructor(orm: SqliteOrm) {
     super(orm);
   }
 

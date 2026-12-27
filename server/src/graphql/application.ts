@@ -6,14 +6,12 @@ import {
   type Application,
 } from "graphql-modules";
 import type { Container } from "../container.ts";
-import type { SqliteOrm } from "../db/index.ts";
-import { CryptoIdGenerator } from "../infrastructure/crypto-id-generator.ts";
-import { DrizzleSqlite } from "../infrastructure/database/drizzle-sqlite.token.ts";
-import { PinoLogger } from "../infrastructure/pino-logger.ts";
-import { SystemClock } from "../infrastructure/system-clock.ts";
 import { CommentRepository } from "../repositories/comment.repository.ts";
 import { PostRepository } from "../repositories/post.repository.ts";
+import { CommentService } from "../services/comment.service.ts";
 import { Clock, IdGenerator, Logger } from "../services/ports.ts";
+import { PostService } from "../services/post.service.ts";
+import { UserService } from "../services/user.service.ts";
 import { createGraphQLResponseCache } from "./cache.ts";
 import { graphqlErrorCode } from "./errors.ts";
 import {
@@ -73,9 +71,10 @@ function createExecutionLogFn(logger: Logger): typeof console.log {
 }
 
 /**
- * Compose every GraphQL module. Modules bind their own repositories and
- * services with `useClass`; this layer supplies the raw Drizzle connection as
- * a value and adds the shared side-effect port bindings.
+ * Compose every GraphQL module. The application container is the single
+ * composition root for services, repositories and side-effect ports; binding
+ * those instances here as values means test overrides and custom adapters
+ * flow into every resolver and DataLoader unchanged.
  *
  * `useLogger` emits execution start/end events through Pino, `useErrorHandler`
  * logs errors across parse/validation/context/execution phases, and each
@@ -96,21 +95,27 @@ function createExecutionLogFn(logger: Logger): typeof console.log {
  * `createModule` with its own SDL, providers and resolvers, then list it here
  * (and provide a token if it needs a new service).
  */
-export function createGraphQL(container: Container, orm: SqliteOrm): GraphQLRuntime {
-  const { services, logger } = container;
+export function createGraphQL(container: Container): GraphQLRuntime {
+  const { repositories, services, logger } = container;
   const application = createApplication({
     modules: graphqlModules,
     providers: [
-      { provide: DrizzleSqlite, useValue: orm },
-      { provide: Clock, useClass: SystemClock },
-      { provide: IdGenerator, useClass: CryptoIdGenerator },
-      { provide: Logger, useClass: PinoLogger },
+      { provide: PostService, useValue: services.posts },
+      { provide: CommentService, useValue: services.comments },
+      { provide: UserService, useValue: services.users },
+      { provide: PostRepository, useValue: repositories.posts },
+      { provide: CommentRepository, useValue: repositories.comments },
+      { provide: Clock, useValue: container.clock },
+      { provide: IdGenerator, useValue: container.ids },
+      { provide: Logger, useValue: container.logger },
     ],
   });
 
   // Resolve critical application providers at boot so a missing or miswired
   // binding fails the composition instead of the first GraphQL request.
-  application.injector.get(DrizzleSqlite);
+  application.injector.get(PostService);
+  application.injector.get(CommentService);
+  application.injector.get(UserService);
   application.injector.get(PostRepository);
   application.injector.get(CommentRepository);
   application.injector.get(Clock);
