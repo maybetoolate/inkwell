@@ -1,8 +1,4 @@
-import {
-  createInMemoryCache,
-  useResponseCache,
-  type Cache,
-} from "@envelop/response-cache";
+import { createInMemoryCache, useResponseCache, type Cache } from "@envelop/response-cache";
 import { Kind, OperationTypeNode, getOperationAST, type DocumentNode } from "graphql";
 import type { Plugin } from "graphql-yoga";
 import type { Logger } from "../services/ports.ts";
@@ -45,9 +41,7 @@ function collectMutationFieldNames(
   const fields = new Set<string>();
   const visitedFragments = new Set<string>();
 
-  const visitSelections = (
-    selectionSet: NonNullable<typeof operation.selectionSet>,
-  ): void => {
+  const visitSelections = (selectionSet: NonNullable<typeof operation.selectionSet>): void => {
     for (const selection of selectionSet.selections) {
       if (selection.kind === Kind.FIELD) {
         fields.add(selection.name.value);
@@ -76,16 +70,11 @@ function isAsyncIterable(value: unknown): value is AsyncIterable<unknown> {
     typeof value === "object" &&
     value !== null &&
     Symbol.asyncIterator in value &&
-    typeof (value as { [Symbol.asyncIterator]?: unknown })[
-      Symbol.asyncIterator
-    ] === "function"
+    typeof (value as { [Symbol.asyncIterator]?: unknown })[Symbol.asyncIterator] === "function"
   );
 }
 
-const CACHE_METADATA_KEYS = new Set([
-  "__responseCacheTypeName",
-  "__responseCacheId",
-]);
+const CACHE_METADATA_KEYS = new Set(["__responseCacheTypeName", "__responseCacheId"]);
 
 function stripCacheMetadata(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -140,9 +129,7 @@ function createIncrementalMetadataSanitizerPlugin(): Plugin {
           return {
             onNext(payload) {
               payload.setResult(
-                sanitizeIncrementalPayload(
-                  payload.result,
-                ) as typeof payload.result,
+                sanitizeIncrementalPayload(payload.result) as typeof payload.result,
               );
             },
           };
@@ -155,10 +142,7 @@ function createIncrementalMetadataSanitizerPlugin(): Plugin {
 function createInvalidationPlugin(cache: Cache, logger: Logger): Plugin {
   return {
     onExecute({ args }) {
-      const mutationFields = collectMutationFieldNames(
-        args.document,
-        args.operationName,
-      );
+      const mutationFields = collectMutationFieldNames(args.document, args.operationName);
       if (mutationFields.length === 0) return;
 
       return {

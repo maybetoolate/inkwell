@@ -1,10 +1,7 @@
 import { useErrorHandler, useLogger, type Plugin } from "graphql-yoga";
 import { useDataLoader } from "@envelop/dataloader";
 import { useGraphQlJit } from "@envelop/graphql-jit";
-import {
-  createApplication,
-  type Application,
-} from "graphql-modules";
+import { createApplication, type Application } from "graphql-modules";
 import type { Container } from "../container.ts";
 import { CommentRepository } from "../repositories/comment.repository.ts";
 import { PostRepository } from "../repositories/post.repository.ts";
@@ -140,13 +137,11 @@ export function createGraphQL(container: Container): GraphQLRuntime {
         });
       }) as unknown as Plugin,
       useDataLoader("users", () => createUserLoader(services.users)) as unknown as Plugin,
-      useDataLoader(
-        "commentsByPost",
-        () => createCommentsByPostLoader(services.comments),
+      useDataLoader("commentsByPost", () =>
+        createCommentsByPostLoader(services.comments),
       ) as unknown as Plugin,
-      useDataLoader(
-        "commentCountByPost",
-        () => createCommentCountByPostLoader(services.comments),
+      useDataLoader("commentCountByPost", () =>
+        createCommentCountByPostLoader(services.comments),
       ) as unknown as Plugin,
       // Must come before the GraphQL Modules lifecycle plugin so the operation
       // controller and ALS frame wrap the JIT executor too.

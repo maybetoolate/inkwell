@@ -1,0 +1,11 @@
+node_modules
+dist
+pnpm-lock.yaml
+.env
+.env.*
+server/data
+server/drizzle
+server/schema.graphql
+server/src/graphql/modules/schema-types.ts
+server/src/graphql/modules/*/resolvers.ts
+client/src/lib/graphql/generated.ts

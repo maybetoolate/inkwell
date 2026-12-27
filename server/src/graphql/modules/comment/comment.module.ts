@@ -33,11 +33,7 @@ class CommentResolvers {
   }
 
   addComment(args: MutationAddCommentArgs) {
-    return this.commentService.add(
-      requireUserId(this.context),
-      args.postId,
-      args.content,
-    );
+    return this.commentService.add(requireUserId(this.context), args.postId, args.content);
   }
 
   deleteComment(args: MutationDeleteCommentArgs) {
@@ -75,20 +71,17 @@ const providers: Provider[] = [
 
 const resolvers = {
   Mutation: {
-    addComment: (_parent, args, context) =>
-      context.injector.get(CommentResolvers).addComment(args),
+    addComment: (_parent, args, context) => context.injector.get(CommentResolvers).addComment(args),
 
     deleteComment: (_parent, args, context) =>
       context.injector.get(CommentResolvers).deleteComment(args),
   },
 
   Comment: {
-    content: (comment, _args, context) =>
-      context.injector.get(CommentResolvers).content(comment),
+    content: (comment, _args, context) => context.injector.get(CommentResolvers).content(comment),
     createdAt: (comment, _args, context) =>
       context.injector.get(CommentResolvers).createdAt(comment),
-    author: (comment, _args, context) =>
-      context.injector.get(CommentResolvers).author(comment),
+    author: (comment, _args, context) => context.injector.get(CommentResolvers).author(comment),
     viewerCanDelete: (comment, _args, context) =>
       context.injector.get(CommentResolvers).viewerCanDelete(comment),
   },

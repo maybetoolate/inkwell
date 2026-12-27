@@ -4,12 +4,7 @@ import { Post } from "../src/domain/entities/post.ts";
 import { PostContent } from "../src/domain/value-objects/post-content.ts";
 import { PostTitle } from "../src/domain/value-objects/post-title.ts";
 import { Slug } from "../src/domain/value-objects/slug.ts";
-import {
-  createTestHarness,
-  createTestUser,
-  postGraphQL,
-  TEST_USER,
-} from "./helpers/test-app.ts";
+import { createTestHarness, createTestUser, postGraphQL, TEST_USER } from "./helpers/test-app.ts";
 
 const content =
   "A short essay about small tools, long-lived software, and paying attention to ordinary mornings.";

@@ -12,9 +12,7 @@ export class PostContent extends TextValueObject {
   }
 
   get wordCount(): number {
-    return this.toString()
-      .split(/\s+/)
-      .filter(Boolean).length;
+    return this.toString().split(/\s+/).filter(Boolean).length;
   }
 
   /** First ~180 characters, collapsed to one line and cut on a word boundary. */
@@ -25,16 +23,11 @@ export class PostContent extends TextValueObject {
     const cut = clean.slice(0, PostContent.EXCERPT_LENGTH);
     const lastSpace = cut.lastIndexOf(" ");
     const end =
-      lastSpace > PostContent.EXCERPT_LENGTH - 60
-        ? lastSpace
-        : PostContent.EXCERPT_LENGTH;
+      lastSpace > PostContent.EXCERPT_LENGTH - 60 ? lastSpace : PostContent.EXCERPT_LENGTH;
     return `${cut.slice(0, end).trimEnd()}…`;
   }
 
   get readingTime(): number {
-    return Math.max(
-      1,
-      Math.ceil(this.wordCount / PostContent.WORDS_PER_MINUTE),
-    );
+    return Math.max(1, Math.ceil(this.wordCount / PostContent.WORDS_PER_MINUTE));
   }
 }

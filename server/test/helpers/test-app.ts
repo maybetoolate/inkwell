@@ -3,10 +3,7 @@ import { createApp, type AppAuth, type AppDependencies } from "../../src/app.ts"
 import { createContainer } from "../../src/container.ts";
 import { User } from "../../src/domain/entities/user.ts";
 import type { LogFields, Logger } from "../../src/services/ports.ts";
-import {
-  createInMemoryDatabase,
-  type InMemoryDatabase,
-} from "./in-memory-database.ts";
+import { createInMemoryDatabase, type InMemoryDatabase } from "./in-memory-database.ts";
 
 export interface CapturedLog {
   level: "debug" | "info" | "warn" | "error";

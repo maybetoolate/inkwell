@@ -1,19 +1,27 @@
 {
-  "name": "defer",
+  "name": "inkwell",
   "version": "1.0.0",
-  "description": "Inkwell — a demo blog with Better Auth, Drizzle SQLite, GraphQL Yoga and Apollo",
+  "description": "Inkwell \u2014 a demo blog with Better Auth, Drizzle SQLite, GraphQL Yoga and Apollo",
   "keywords": [],
   "license": "ISC",
   "author": "",
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "pnpm -r run dev",
-    "build": "pnpm --filter client build",
+    "dev": "pnpm -r --parallel run dev",
+    "dev:server": "pnpm --filter server dev",
+    "dev:client": "pnpm --filter client dev",
+    "build": "pnpm -r run build",
+    "start": "pnpm --filter server start",
+    "clean": "pnpm -r exec rm -rf dist",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r --if-present run test",
+    "lint": "pnpm -r run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm codegen:check",
     "codegen": "pnpm --filter server schema:emit && pnpm --filter server codegen && pnpm --filter client codegen",
-    "lint": "pnpm --filter client lint",
+    "codegen:check": "pnpm codegen && git diff --exit-code -- server/schema.graphql server/src/graphql/modules client/src/lib/graphql/generated.ts",
     "db:generate": "pnpm --filter server db:generate",
     "db:migrate": "pnpm --filter server db:migrate",
     "db:seed": "pnpm --filter server db:seed",
@@ -26,5 +34,12 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.18.0",
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
 }

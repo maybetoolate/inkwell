@@ -51,15 +51,12 @@ const providers: Provider[] = [
 
 const resolvers = {
   Query: {
-    me: (_parent, _args, context) =>
-      context.injector.get(UserResolvers).me(),
+    me: (_parent, _args, context) => context.injector.get(UserResolvers).me(),
   },
 
   User: {
-    email: (parent, _args, context) =>
-      context.injector.get(UserResolvers).email(parent),
-    createdAt: (parent, _args, context) =>
-      context.injector.get(UserResolvers).createdAt(parent),
+    email: (parent, _args, context) => context.injector.get(UserResolvers).email(parent),
+    createdAt: (parent, _args, context) => context.injector.get(UserResolvers).createdAt(parent),
   },
 } satisfies Resolvers;
 

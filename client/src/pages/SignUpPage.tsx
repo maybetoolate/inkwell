@@ -77,8 +77,7 @@ export function SignUpPage() {
       subtitle="Create a free account to draft stories, publish them to the journal, and talk with other readers."
       footer={
         <>
-          Already have an account?{" "}
-          <Link to={`/signin${location.search}`}>Sign in</Link>
+          Already have an account? <Link to={`/signin${location.search}`}>Sign in</Link>
         </>
       }
     >

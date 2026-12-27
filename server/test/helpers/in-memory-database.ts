@@ -20,9 +20,7 @@ const byPublishedAtDesc = (left: Post, right: Post): number =>
  * In-memory implementation of the Database port for tests. Repositories keep
  * the same ordering and bulk-query behaviour as the Drizzle adapters.
  */
-export function createInMemoryDatabase(
-  overrides: Partial<Repositories> = {},
-): InMemoryDatabase {
+export function createInMemoryDatabase(overrides: Partial<Repositories> = {}): InMemoryDatabase {
   const users = new Map<string, User>();
   const posts = new Map<string, Post>();
   const comments = new Map<string, Comment>();
@@ -48,8 +46,7 @@ export function createInMemoryDatabase(
       findBySlug: async (slug) =>
         [...posts.values()].find((post) => post.slug.toString() === slug) ?? null,
       findOwnerId: async (id) => posts.get(id)?.authorId ?? null,
-      existsBySlug: async (slug) =>
-        [...posts.values()].some((post) => post.slug.equals(slug)),
+      existsBySlug: async (slug) => [...posts.values()].some((post) => post.slug.equals(slug)),
       count: async () => posts.size,
       listPublished: async () =>
         [...posts.values()].filter((post) => post.published).sort(byPublishedAtDesc),

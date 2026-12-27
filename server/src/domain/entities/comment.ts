@@ -29,13 +29,7 @@ export class Comment {
   }
 
   /** Deletable by the comment author or by the author of the post. */
-  canBeDeletedBy(
-    viewerId: string,
-    postAuthorId: string | null,
-  ): boolean {
-    return (
-      this.isAuthoredBy(viewerId) ||
-      (postAuthorId != null && postAuthorId === viewerId)
-    );
+  canBeDeletedBy(viewerId: string, postAuthorId: string | null): boolean {
+    return this.isAuthoredBy(viewerId) || (postAuthorId != null && postAuthorId === viewerId);
   }
 }

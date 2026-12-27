@@ -1,9 +1,5 @@
 import type { Auth } from "../auth.ts";
-import type {
-  RegistrationData,
-  RegisteredUser,
-  UserRegistrar,
-} from "../services/ports.ts";
+import type { RegistrationData, RegisteredUser, UserRegistrar } from "../services/ports.ts";
 
 /**
  * Registers accounts through Better Auth so password hashing, account rows and

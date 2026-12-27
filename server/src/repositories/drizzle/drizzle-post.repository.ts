@@ -10,10 +10,7 @@ import { BaseDrizzleRepository } from "./base.repository.ts";
 import type { PostRepository } from "../post.repository.ts";
 
 /** Drizzle/SQLite adapter for {@link PostRepository}. */
-export class DrizzlePostRepository
-  extends BaseDrizzleRepository
-  implements PostRepository
-{
+export class DrizzlePostRepository extends BaseDrizzleRepository implements PostRepository {
   constructor(orm: SqliteOrm) {
     super(orm);
   }
@@ -72,10 +69,7 @@ export class DrizzlePostRepository
   }
 
   async create(post: Post): Promise<Post> {
-    const [row] = await this.db
-      .insert(posts)
-      .values(this.toRow(post))
-      .returning();
+    const [row] = await this.db.insert(posts).values(this.toRow(post)).returning();
     if (!row) throw new InternalError("The post could not be created.");
     return this.toEntity(row);
   }
@@ -91,10 +85,7 @@ export class DrizzlePostRepository
   }
 
   async delete(id: string): Promise<boolean> {
-    const deleted = await this.db
-      .delete(posts)
-      .where(eq(posts.id, id))
-      .returning({ id: posts.id });
+    const deleted = await this.db.delete(posts).where(eq(posts.id, id)).returning({ id: posts.id });
     return deleted.length > 0;
   }
 

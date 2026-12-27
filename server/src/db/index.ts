@@ -11,16 +11,13 @@ export type SqliteOrm = BetterSQLite3Database<typeof schema>;
 
 /** Resolve DATABASE_FILE / DATABASE_URL to an absolute path. */
 export function resolveDatabaseFile(): string {
-  const configured =
-    process.env.DATABASE_FILE ?? process.env.DATABASE_URL?.replace(/^file:/, "");
+  const configured = process.env.DATABASE_FILE ?? process.env.DATABASE_URL?.replace(/^file:/, "");
 
   if (!configured) {
     return fileURLToPath(new URL("../../data/blog.db", import.meta.url));
   }
 
-  return path.isAbsolute(configured)
-    ? configured
-    : path.resolve(process.cwd(), configured);
+  return path.isAbsolute(configured) ? configured : path.resolve(process.cwd(), configured);
 }
 
 const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));

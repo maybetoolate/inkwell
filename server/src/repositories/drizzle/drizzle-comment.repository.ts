@@ -8,10 +8,7 @@ import { BaseDrizzleRepository } from "./base.repository.ts";
 import type { CommentRepository } from "../comment.repository.ts";
 
 /** Drizzle/SQLite adapter for {@link CommentRepository}. */
-export class DrizzleCommentRepository
-  extends BaseDrizzleRepository
-  implements CommentRepository
-{
+export class DrizzleCommentRepository extends BaseDrizzleRepository implements CommentRepository {
   constructor(orm: SqliteOrm) {
     super(orm);
   }
@@ -61,10 +58,7 @@ export class DrizzleCommentRepository
   }
 
   async create(comment: Comment): Promise<Comment> {
-    const [row] = await this.db
-      .insert(comments)
-      .values(this.toRow(comment))
-      .returning();
+    const [row] = await this.db.insert(comments).values(this.toRow(comment)).returning();
     if (!row) throw new InternalError("The comment could not be created.");
     return this.toEntity(row);
   }

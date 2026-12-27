@@ -28,9 +28,7 @@ export abstract class TextValueObject {
   }
 
   equals(other: unknown): boolean {
-    return (
-      other instanceof TextValueObject && other.toString() === this.toString()
-    );
+    return other instanceof TextValueObject && other.toString() === this.toString();
   }
 
   toString(): string {

@@ -13,10 +13,7 @@ export function PostCover({ slug, title, index, className = "" }: PostCoverProps
   const number = index === undefined ? null : String(index + 1).padStart(2, "0");
 
   return (
-    <div
-      className={`post-cover post-cover--${variant} ${className}`.trim()}
-      aria-hidden="true"
-    >
+    <div className={`post-cover post-cover--${variant} ${className}`.trim()} aria-hidden="true">
       <span className="cover-ring cover-ring--one" />
       <span className="cover-ring cover-ring--two" />
       <div className="cover-top">

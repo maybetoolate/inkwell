@@ -4,14 +4,14 @@ A small editorial demo blog — read slowly, write often. Inkwell pairs a **Bett
 
 ## Stack
 
-| Layer | Tools |
-| --- | --- |
-| API | Hono 5 on `@hono/node-server`, GraphQL Yoga 6, GraphQL Modules 4, Envelop `useDataLoader` + `useGraphQlJit` + `useResponseCache`, GraphQL 17 (with incremental delivery), Node 24 native TypeScript |
-| Auth | Better Auth 1.7 (`emailAndPassword`, 7-day cookie sessions) via `drizzleAdapter` |
-| Data | SQLite (`better-sqlite3`), Drizzle ORM, drizzle-kit migrations |
-| Logging | Pino 10 structured JSON logs behind a `Logger` port (`LOG_LEVEL`, default `debug`) |
-| Web | React 19, Vite 8, Apollo Client 4 (`GraphQL17Alpha9Handler`), React Router 7, Better Auth React client |
-| Codegen | GraphQL Code Generator 8 (`typescript`, `typescript-resolvers`, `typescript-operations`, `typed-document-node`, `graphql-modules` preset) |
+| Layer   | Tools                                                                                                                                                                                               |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API     | Hono 5 on `@hono/node-server`, GraphQL Yoga 6, GraphQL Modules 4, Envelop `useDataLoader` + `useGraphQlJit` + `useResponseCache`, GraphQL 17 (with incremental delivery), Node 24 native TypeScript |
+| Auth    | Better Auth 1.7 (`emailAndPassword`, 7-day cookie sessions) via `drizzleAdapter`                                                                                                                    |
+| Data    | SQLite (`better-sqlite3`), Drizzle ORM, drizzle-kit migrations                                                                                                                                      |
+| Logging | Pino 10 structured JSON logs behind a `Logger` port (`LOG_LEVEL`, default `debug`)                                                                                                                  |
+| Web     | React 19, Vite 8, Apollo Client 4 (`GraphQL17Alpha9Handler`), React Router 7, Better Auth React client                                                                                              |
+| Codegen | GraphQL Code Generator 8 (`typescript`, `typescript-resolvers`, `typescript-operations`, `typed-document-node`, `graphql-modules` preset)                                                           |
 
 ## Features
 
@@ -46,11 +46,11 @@ On first boot the server creates `server/data/blog.db`, applies the migrations i
 
 All demo accounts use the password `demo1234`.
 
-| Name | Email | Role in seed data |
-| --- | --- | --- |
-| Maya Chen | `demo@inkwell.blog` | Author of 2 posts, one comment; used by the one-click demo button |
-| Elias Ward | `elias@inkwell.blog` | Author of 2 posts, one comment |
-| Jon Bell | `reader@inkwell.blog` | Reader; left 2 comments |
+| Name       | Email                 | Role in seed data                                                 |
+| ---------- | --------------------- | ----------------------------------------------------------------- |
+| Maya Chen  | `demo@inkwell.blog`   | Author of 2 posts, one comment; used by the one-click demo button |
+| Elias Ward | `elias@inkwell.blog`  | Author of 2 posts, one comment                                    |
+| Jon Bell   | `reader@inkwell.blog` | Reader; left 2 comments                                           |
 
 The **Sign in → Try the demo account** button signs in as Maya.
 
@@ -58,17 +58,17 @@ The **Sign in → Try the demo account** button signs in as Maya.
 
 Run from the repository root:
 
-| Script | Description |
-| --- | --- |
-| `pnpm dev` | Start API (port 4000) and Vite dev server (port 5173) together |
-| `pnpm build` | Type-check and build the client into `client/dist` |
-| `pnpm typecheck` | Type-check server and client |
-| `pnpm codegen` | Emit the composed GraphQL SDL, then regenerate server schema/resolver types and client operation types/documents |
-| `pnpm lint` | Lint the client with oxlint |
-| `pnpm db:generate` | Generate a new Drizzle migration after editing `server/src/db/schema.ts` |
-| `pnpm db:migrate` | Apply pending migrations |
-| `pnpm db:seed` | Seed demo content if the posts table is empty |
-| `pnpm db:studio` | Open Drizzle Studio |
+| Script             | Description                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`         | Start API (port 4000) and Vite dev server (port 5173) together                                                   |
+| `pnpm build`       | Type-check and build the client into `client/dist`                                                               |
+| `pnpm typecheck`   | Type-check server and client                                                                                     |
+| `pnpm codegen`     | Emit the composed GraphQL SDL, then regenerate server schema/resolver types and client operation types/documents |
+| `pnpm lint`        | Lint the client with oxlint                                                                                      |
+| `pnpm db:generate` | Generate a new Drizzle migration after editing `server/src/db/schema.ts`                                         |
+| `pnpm db:migrate`  | Apply pending migrations                                                                                         |
+| `pnpm db:seed`     | Seed demo content if the posts table is empty                                                                    |
+| `pnpm db:studio`   | Open Drizzle Studio                                                                                              |
 
 To preview a production client build locally: `pnpm build && pnpm --filter client preview`. The preview server reuses the same `/api` and `/graphql` proxy.
 
@@ -76,21 +76,21 @@ To preview a production client build locally: `pnpm build && pnpm --filter clien
 
 ### Server (`server/.env`)
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `PORT` | `4000` | API port |
-| `BETTER_AUTH_URL` | `http://localhost:4000` | Public API URL used by Better Auth |
-| `BETTER_AUTH_SECRET` | dev fallback | Session signing secret — set a real one in production (`openssl rand -base64 32`) |
-| `CLIENT_ORIGINS` | localhost/127.0.0.1 on ports 5173 and 4173 | Comma-separated browser origins allowed to call the API (CORS + Better Auth trusted origins) |
-| `DATABASE_FILE` | `./data/blog.db` | SQLite file path, relative to `server/` (or absolute). `DATABASE_URL=file:...` is also accepted |
-| `LOG_LEVEL` | `debug` | Minimum Pino log level: `fatal`, `error`, `warn`, `info`, `debug`, `trace`, or `silent` |
+| Variable             | Default                                    | Purpose                                                                                         |
+| -------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `PORT`               | `4000`                                     | API port                                                                                        |
+| `BETTER_AUTH_URL`    | `http://localhost:4000`                    | Public API URL used by Better Auth                                                              |
+| `BETTER_AUTH_SECRET` | dev fallback                               | Session signing secret — set a real one in production (`openssl rand -base64 32`)               |
+| `CLIENT_ORIGINS`     | localhost/127.0.0.1 on ports 5173 and 4173 | Comma-separated browser origins allowed to call the API (CORS + Better Auth trusted origins)    |
+| `DATABASE_FILE`      | `./data/blog.db`                           | SQLite file path, relative to `server/` (or absolute). `DATABASE_URL=file:...` is also accepted |
+| `LOG_LEVEL`          | `debug`                                    | Minimum Pino log level: `fatal`, `error`, `warn`, `info`, `debug`, `trace`, or `silent`         |
 
 ### Client (`client/.env.local`, optional)
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `VITE_API_TARGET` | `http://localhost:4000` | Upstream for the Vite dev/preview proxy (`/api`, `/graphql`) |
-| `VITE_API_URL` | `window.location.origin` | Set only when the browser talks to the API cross-origin; must match the server's allowed origins |
+| Variable          | Default                  | Purpose                                                                                          |
+| ----------------- | ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `VITE_API_TARGET` | `http://localhost:4000`  | Upstream for the Vite dev/preview proxy (`/api`, `/graphql`)                                     |
+| `VITE_API_URL`    | `window.location.origin` | Set only when the browser talks to the API cross-origin; must match the server's allowed origins |
 
 In the default setup the browser only talks to the Vite origin and Vite proxies `/api` and `/graphql` to the API, so Better Auth's session cookie stays first-party and works without extra CORS handling. When `VITE_API_URL` is set, the server adds credentialed CORS headers to `/api/auth/*` and GraphQL Yoga adds them to `/graphql` for origins listed in `CLIENT_ORIGINS`.
 
@@ -166,16 +166,16 @@ In the default setup the browser only talks to the Vite origin and Vite proxies 
 
 The API follows a layered, dependency-inverted design. Each layer only depends on the one below it, and inner layers know nothing about GraphQL, Drizzle, or HTTP.
 
-| Layer | Responsibility | Key types |
-| --- | --- | --- |
-| Domain | Business invariants and derived data; no I/O | `Post`, `Comment`, `User`, `PostTitle`, `PostContent`, `CommentContent`, `Slug`, `DomainError` subclasses |
-| Database port | Engine-neutral lifecycle + repository provisioning | `Database` (`location`, `repositories`, `migrate()`, `close()`) |
-| Repositories (ports) | Persistence contracts expressed in domain entities | `PostRepository`, `CommentRepository`, `UserRepository`, `SessionRepository`, `Repositories` |
-| Repositories (adapters) | Drizzle/SQLite queries and row ↔ entity mapping | `DrizzlePostRepository`, `DrizzleCommentRepository`, ... extending `BaseDrizzleRepository` |
-| Services | One class per use-case area; orchestrates repos and domain objects | `PostService`, `CommentService`, `UserService`, `SeedService` |
-| Infrastructure | Adapters for side effects and engines | `SqliteDatabase`, `SystemClock`, `CryptoIdGenerator`, `BetterAuthUserRegistrar`, `PinoLogger` |
-| Runtime | Composition root; the only module choosing concrete infrastructure | `createRuntime()` |
-| GraphQL | GraphQL Modules: per-domain SDL + DI-wired resolver classes; Envelop `useLogger` + `useErrorHandler` + `useDataLoader` + `useGraphQlJit` + `useResponseCache` | `sharedModule`, `userModule`, `postModule`, `commentModule`, `GraphQLLoaders`, `shouldUseGraphQLJit`, `createGraphQLResponseCache`, `createGraphQL()` |
+| Layer                   | Responsibility                                                                                                                                                | Key types                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain                  | Business invariants and derived data; no I/O                                                                                                                  | `Post`, `Comment`, `User`, `PostTitle`, `PostContent`, `CommentContent`, `Slug`, `DomainError` subclasses                                             |
+| Database port           | Engine-neutral lifecycle + repository provisioning                                                                                                            | `Database` (`location`, `repositories`, `migrate()`, `close()`)                                                                                       |
+| Repositories (ports)    | Persistence contracts expressed in domain entities                                                                                                            | `PostRepository`, `CommentRepository`, `UserRepository`, `SessionRepository`, `Repositories`                                                          |
+| Repositories (adapters) | Drizzle/SQLite queries and row ↔ entity mapping                                                                                                               | `DrizzlePostRepository`, `DrizzleCommentRepository`, ... extending `BaseDrizzleRepository`                                                            |
+| Services                | One class per use-case area; orchestrates repos and domain objects                                                                                            | `PostService`, `CommentService`, `UserService`, `SeedService`                                                                                         |
+| Infrastructure          | Adapters for side effects and engines                                                                                                                         | `SqliteDatabase`, `SystemClock`, `CryptoIdGenerator`, `BetterAuthUserRegistrar`, `PinoLogger`                                                         |
+| Runtime                 | Composition root; the only module choosing concrete infrastructure                                                                                            | `createRuntime()`                                                                                                                                     |
+| GraphQL                 | GraphQL Modules: per-domain SDL + DI-wired resolver classes; Envelop `useLogger` + `useErrorHandler` + `useDataLoader` + `useGraphQlJit` + `useResponseCache` | `sharedModule`, `userModule`, `postModule`, `commentModule`, `GraphQLLoaders`, `shouldUseGraphQLJit`, `createGraphQLResponseCache`, `createGraphQL()` |
 
 - **Value objects validate themselves.** `new PostTitle(raw)`, `new PostContent(raw)` and friends trim and enforce length limits (3–120 title, 20–50,000 content, 1–2,000 comment) by throwing `ValidationError`. An instance is always valid, so services never repeat checks. `PostContent` also derives `excerpt`, `wordCount`, and `readingTime`; `Slug` owns slug generation and suffixing.
 - **Entities own behaviour.** `Post` decides who can see a draft (`isVisibleTo`), who owns it (`isAuthoredBy`), and how edits affect publishing (`applyUpdate`: first publish sets `publishedAt`, unpublishing clears it, re-publishing keeps the original date). `Comment.canBeDeletedBy` encodes the author-or-post-owner rule. `User.emailFor` hides emails from everyone but the owner.

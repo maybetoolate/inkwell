@@ -44,7 +44,9 @@ export function EmptyState({
   tone = "default",
 }: EmptyStateProps) {
   return (
-    <div className={`state-panel state-panel--empty ${tone === "compact" ? "state-panel--compact" : ""}`}>
+    <div
+      className={`state-panel state-panel--empty ${tone === "compact" ? "state-panel--compact" : ""}`}
+    >
       <span className="state-icon" aria-hidden="true">
         {icon}
       </span>

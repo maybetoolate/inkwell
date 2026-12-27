@@ -41,15 +41,14 @@ export function HomePage() {
       <section className="container hero">
         <div className="hero-copy reveal">
           <span className="eyebrow">
-            <SparklesIcon width={15} height={15} />
-            A demo journal · Issue No. 01
+            <SparklesIcon width={15} height={15} />A demo journal · Issue No. 01
           </span>
           <h1>
             Ideas worth <em>slowing down</em> for.
           </h1>
           <p className="hero-lead">
-            Inkwell is a small corner of the internet for essays about code, craft, and
-            paying attention. Read something good, then write something of your own.
+            Inkwell is a small corner of the internet for essays about code, craft, and paying
+            attention. Read something good, then write something of your own.
           </p>
           <div className="hero-actions">
             <a href="#latest" className="btn btn-primary btn-lg">
@@ -102,8 +101,8 @@ export function HomePage() {
             <div className="poster-note">
               <span className="poster-quote">“</span>
               <p>
-                The point is to leave more of your mind available for the thing you actually
-                sat down to do.
+                The point is to leave more of your mind available for the thing you actually sat
+                down to do.
               </p>
               <span className="poster-note-source">— The quiet power of small tools</span>
             </div>
@@ -123,7 +122,9 @@ export function HomePage() {
           </div>
           <span className="section-aside">
             <BookOpenIcon width={16} height={16} />
-            {posts.length > 0 ? `${posts.length} ${posts.length === 1 ? "essay" : "essays"} to linger over` : "A blank page, for now"}
+            {posts.length > 0
+              ? `${posts.length} ${posts.length === 1 ? "essay" : "essays"} to linger over`
+              : "A blank page, for now"}
           </span>
         </div>
 
@@ -131,7 +132,10 @@ export function HomePage() {
           <HomeSkeleton />
         ) : error && !data ? (
           <ErrorState
-            message={error.message || "The journal could not be loaded. Is the API server running on port 4000?"}
+            message={
+              error.message ||
+              "The journal could not be loaded. Is the API server running on port 4000?"
+            }
             onRetry={() => void refetch()}
           />
         ) : !featured ? (

@@ -18,12 +18,7 @@ import {
   UpdatePostDocument,
   type PostForEditQuery,
 } from "../lib/graphql";
-import {
-  authErrorMessage,
-  paragraphsOf,
-  readingTimeOf,
-  wordCount,
-} from "../lib/format";
+import { authErrorMessage, paragraphsOf, readingTimeOf, wordCount } from "../lib/format";
 
 type EditorAction = "save" | "publish" | "unpublish";
 type EditPost = NonNullable<PostForEditQuery["post"]>;
@@ -65,7 +60,8 @@ function EditorForm({ post }: EditorFormProps) {
     const cleanContent = content.trim();
     if (cleanTitle.length < 3) return "Give your story a title of at least 3 characters.";
     if (cleanTitle.length > 120) return "Titles are limited to 120 characters.";
-    if (cleanContent.length < 20) return "Your story needs at least 20 characters before it can be saved.";
+    if (cleanContent.length < 20)
+      return "Your story needs at least 20 characters before it can be saved.";
     if (cleanContent.length > 50_000) return "Stories are limited to 50,000 characters.";
     return null;
   }
@@ -147,7 +143,13 @@ function EditorForm({ post }: EditorFormProps) {
             <PenIcon width={15} height={15} />
             {isEditing ? "Edit story" : "New story"}
           </span>
-          <h1>{isEditing ? (isPublished ? "Polish your published story." : "Shape your draft.") : "Start with a sentence."}</h1>
+          <h1>
+            {isEditing
+              ? isPublished
+                ? "Polish your published story."
+                : "Shape your draft."
+              : "Start with a sentence."}
+          </h1>
         </div>
         <p className="editor-heading-aside">
           {isPublished
@@ -202,7 +204,9 @@ function EditorForm({ post }: EditorFormProps) {
               disabled={busy}
             />
             <div className="field-meta">
-              <span>{words} {words === 1 ? "word" : "words"}</span>
+              <span>
+                {words} {words === 1 ? "word" : "words"}
+              </span>
               <span>{content.length.toLocaleString()}/50,000 characters</span>
             </div>
           </div>

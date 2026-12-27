@@ -8,7 +8,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "node ./scripts/dev.mjs",
+    "dev": "tsx watch --env-file-if-exists=.env ./src/main.ts",
     "start": "tsc && node --env-file-if-exists=.env ./dist/main.js",
     "build": "tsc",
     "typecheck": "tsc -p tsconfig.check.json",
@@ -18,7 +18,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env ./src/db/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env ./src/db/seed.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "lint": "oxlint src scripts test"
   },
   "dependencies": {
     "@envelop/dataloader": "10.0.2",
@@ -33,8 +34,7 @@
     "graphql-modules": "4.0.0",
     "graphql-yoga": "^6.2.1",
     "hono": "^5.0.6",
-    "pino": "10.4.0",
-    "reflect-metadata": "^0.2.2"
+    "pino": "10.4.0"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "8.0.0",
@@ -44,6 +44,7 @@
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
     "drizzle-kit": "^0.31.11",
+    "oxlint": "^1.99.0",
     "tsx": "^4.23.16",
     "typescript": "~7.1.2"
   }

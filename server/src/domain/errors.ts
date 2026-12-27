@@ -1,9 +1,5 @@
 export type DomainErrorCode =
-  | "BAD_USER_INPUT"
-  | "UNAUTHENTICATED"
-  | "FORBIDDEN"
-  | "NOT_FOUND"
-  | "INTERNAL_SERVER_ERROR";
+  "BAD_USER_INPUT" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INTERNAL_SERVER_ERROR";
 
 /**
  * Base class for expected business failures. Subclasses fix the GraphQL error

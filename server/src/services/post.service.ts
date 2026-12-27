@@ -56,10 +56,7 @@ export class DefaultPostService extends PostService {
   }
 
   /** The visibility rule lives on the Post entity; the service just loads it. */
-  override async getVisibleBySlug(
-    slug: string,
-    viewerId?: string | null,
-  ): Promise<Post | null> {
+  override async getVisibleBySlug(slug: string, viewerId?: string | null): Promise<Post | null> {
     const post = await this.posts.findBySlug(slug);
     const visible = post !== null && post.isVisibleTo(viewerId);
     this.logger.debug("Resolved post visibility", {
@@ -100,11 +97,7 @@ export class DefaultPostService extends PostService {
     return saved;
   }
 
-  override async update(
-    actorId: string,
-    postId: string,
-    input: UpdatePostInput,
-  ): Promise<Post> {
+  override async update(actorId: string, postId: string, input: UpdatePostInput): Promise<Post> {
     const post = await this.posts.findById(postId);
     if (!post) throw new NotFoundError("That post does not exist.");
     if (!post.isAuthoredBy(actorId)) {

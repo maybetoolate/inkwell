@@ -3,10 +3,10 @@
    ========================================================================== */
 
 :root {
-  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino,
-    "URW Palladio L", Georgia, serif;
-  --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, -apple-system,
-    sans-serif;
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia,
+    serif;
+  --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
   --font-mono: "SF Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
 
   --bg: #f5f0e7;

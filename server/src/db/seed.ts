@@ -10,8 +10,6 @@ if (isDirectRun) {
   const seeded = await runtime.container.services.seed.seedIfEmpty();
   await runtime.database.close();
   runtime.logger.info(
-    seeded
-      ? "Seeded demo blog content."
-      : "Database already has posts; skipping seed.",
+    seeded ? "Seeded demo blog content." : "Database already has posts; skipping seed.",
   );
 }

@@ -86,8 +86,7 @@ export function SignInPage() {
       subtitle="Sign in to pick up your drafts, publish a new story, and join the conversation."
       footer={
         <>
-          New to Inkwell?{" "}
-          <Link to={`/signup${location.search}`}>Create an account</Link>
+          New to Inkwell? <Link to={`/signup${location.search}`}>Create an account</Link>
         </>
       }
     >

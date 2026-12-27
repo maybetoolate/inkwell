@@ -18,12 +18,7 @@ export function PostCard({ post, index, featured = false }: PostCardProps) {
       style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }}
     >
       <Link to={`/posts/${post.slug}`} className="post-card-link">
-        <PostCover
-          slug={post.slug}
-          title={post.title}
-          index={index}
-          className="post-card-cover"
-        />
+        <PostCover slug={post.slug} title={post.title} index={index} className="post-card-cover" />
         <div className="post-card-body">
           <div className="post-card-meta">
             <span className="chip chip--soft">{featured ? "Featured essay" : "Essay"}</span>

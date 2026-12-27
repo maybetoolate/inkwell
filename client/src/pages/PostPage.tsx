@@ -21,12 +21,7 @@ import {
   PostBySlugDocument,
   type PostBySlugQuery,
 } from "../lib/graphql";
-import {
-  authErrorMessage,
-  formatDate,
-  formatRelativeTime,
-  paragraphsOf,
-} from "../lib/format";
+import { authErrorMessage, formatDate, formatRelativeTime, paragraphsOf } from "../lib/format";
 
 type PostDetail = NonNullable<PostBySlugQuery["post"]>;
 
@@ -282,8 +277,7 @@ export function PostPage() {
           <span className="not-found-code">404</span>
           <h3>This page has gone blank</h3>
           <p>
-            The story you are looking for does not exist, was removed, or is still a private
-            draft.
+            The story you are looking for does not exist, was removed, or is still a private draft.
           </p>
           <Link to="/" className="btn btn-primary">
             <ArrowLeftIcon width={17} height={17} />
@@ -332,8 +326,8 @@ export function PostPage() {
           <div className="draft-banner" role="status">
             <span className="status-dot" aria-hidden="true" />
             <div>
-              <strong>This is a draft.</strong> Only you can see it. Publish it from the editor
-              when it is ready.
+              <strong>This is a draft.</strong> Only you can see it. Publish it from the editor when
+              it is ready.
             </div>
             <Link to={`/edit/${post.slug}`} className="btn btn-secondary btn-sm">
               Continue editing
@@ -384,8 +378,8 @@ export function PostPage() {
             <span className="eyebrow">Written by</span>
             <h2>{post.author.name}</h2>
             <p>
-              Writes about the quiet craft of making things — software, sentences, and the
-              space between them. Based somewhere with good tea and a slow morning.
+              Writes about the quiet craft of making things — software, sentences, and the space
+              between them. Based somewhere with good tea and a slow morning.
             </p>
           </div>
           <Link to="/" className="btn btn-secondary btn-sm author-card-action">

@@ -16,9 +16,7 @@ function isAsyncIterableValue(value: unknown): value is AsyncIterable<unknown> {
     typeof value === "object" &&
     value !== null &&
     Symbol.asyncIterator in value &&
-    typeof (value as { [Symbol.asyncIterator]?: unknown })[
-      Symbol.asyncIterator
-    ] === "function"
+    typeof (value as { [Symbol.asyncIterator]?: unknown })[Symbol.asyncIterator] === "function"
   );
 }
 
@@ -35,8 +33,7 @@ function withControllerLifecycle<T>(
     controller.destroy();
   };
 
-  const finishedResult = (): IteratorResult<T> =>
-    ({ value: undefined, done: true });
+  const finishedResult = (): IteratorResult<T> => ({ value: undefined, done: true });
 
   const invoke = (
     operation: () => Promise<IteratorResult<T>> | IteratorResult<T>,
@@ -63,9 +60,8 @@ function withControllerLifecycle<T>(
       try {
         if (finished) return finishedResult();
         const result =
-          (await invoke(
-            () => iterator.return?.(value) ?? Promise.resolve(finishedResult()),
-          )) ?? finishedResult();
+          (await invoke(() => iterator.return?.(value) ?? Promise.resolve(finishedResult()))) ??
+          finishedResult();
         return result;
       } finally {
         destroy();
@@ -74,9 +70,7 @@ function withControllerLifecycle<T>(
     async throw(error?: unknown) {
       try {
         if (finished) throw error;
-        return await invoke(
-          () => iterator.throw?.(error) ?? Promise.reject(error),
-        );
+        return await invoke(() => iterator.throw?.(error) ?? Promise.reject(error));
       } finally {
         destroy();
       }
@@ -84,10 +78,7 @@ function withControllerLifecycle<T>(
   };
 }
 
-function withResolvedResultLifecycle(
-  result: unknown,
-  controller: OperationController,
-): unknown {
+function withResolvedResultLifecycle(result: unknown, controller: OperationController): unknown {
   if (isAsyncIterableValue(result)) {
     return withControllerLifecycle(result, controller);
   }
@@ -95,10 +86,7 @@ function withResolvedResultLifecycle(
   return result;
 }
 
-function withResultLifecycle(
-  result: unknown,
-  controller: OperationController,
-): unknown {
+function withResultLifecycle(result: unknown, controller: OperationController): unknown {
   if (isPromiseLike(result)) {
     return Promise.resolve(result).then(
       (resolved) => withResolvedResultLifecycle(resolved, controller),
@@ -118,9 +106,7 @@ function withResultLifecycle(
  * as the initial execute promise resolves, which clears CONTEXT (session and
  * DataLoaders) before deferred payload resolvers run under GraphQL 17.
  */
-export function useGraphQLModulesWithLifecycle(
-  application: Application,
-): Plugin {
+export function useGraphQLModulesWithLifecycle(application: Application): Plugin {
   return {
     onPluginInit({ setSchema }) {
       setSchema(application.schema);

@@ -19,11 +19,7 @@ import {
   MyPostsDocument,
   type PostSummaryFieldsFragment,
 } from "../lib/graphql";
-import {
-  authErrorMessage,
-  formatDate,
-  formatRelativeTime,
-} from "../lib/format";
+import { authErrorMessage, formatDate, formatRelativeTime } from "../lib/format";
 
 function DashboardSkeleton() {
   return (
@@ -118,7 +114,8 @@ export function DashboardPage() {
         </div>
         {data && posts.length > 0 && (
           <span className="section-aside">
-            {published.length} published · {drafts.length} {drafts.length === 1 ? "draft" : "drafts"}
+            {published.length} published · {drafts.length}{" "}
+            {drafts.length === 1 ? "draft" : "drafts"}
           </span>
         )}
       </div>
@@ -157,7 +154,12 @@ export function DashboardPage() {
               className="post-row reveal"
               style={{ animationDelay: `${Math.min(index, 5) * 55}ms` }}
             >
-              <Link to={`/posts/${post.slug}`} className="post-row-cover" tabIndex={-1} aria-hidden="true">
+              <Link
+                to={`/posts/${post.slug}`}
+                className="post-row-cover"
+                tabIndex={-1}
+                aria-hidden="true"
+              >
                 <PostCover slug={post.slug} title={post.title} index={index} />
               </Link>
 

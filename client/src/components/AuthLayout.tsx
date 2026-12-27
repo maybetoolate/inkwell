@@ -30,12 +30,10 @@ export function AuthLayout({ eyebrow, title, subtitle, children, footer }: AuthL
               The Inkwell Journal
             </span>
             <blockquote>
-              “We tend to overlook small tools because they do not scale. But scale is not the
-              only measure of value.”
+              “We tend to overlook small tools because they do not scale. But scale is not the only
+              measure of value.”
             </blockquote>
-            <span className="auth-aside-source">
-              Maya Chen · The quiet power of small tools
-            </span>
+            <span className="auth-aside-source">Maya Chen · The quiet power of small tools</span>
           </div>
 
           <div className="auth-aside-footer">

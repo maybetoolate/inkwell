@@ -6,10 +6,7 @@ import { BaseDrizzleRepository } from "./base.repository.ts";
 import type { UserRepository } from "../user.repository.ts";
 
 /** Drizzle/SQLite adapter for {@link UserRepository}. */
-export class DrizzleUserRepository
-  extends BaseDrizzleRepository
-  implements UserRepository
-{
+export class DrizzleUserRepository extends BaseDrizzleRepository implements UserRepository {
   constructor(db: SqliteOrm) {
     super(db);
   }

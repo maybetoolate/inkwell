@@ -51,18 +51,13 @@ const typeDefs = gql`
 
 const resolvers = {
   Query: {
-    posts: (_parent, _args, context) =>
-      context.injector.get(PostService).listPublished(),
+    posts: (_parent, _args, context) => context.injector.get(PostService).listPublished(),
 
     myPosts: (_parent, _args, context) =>
-      context.injector
-        .get(PostService)
-        .listByAuthor(requireUserId(context)),
+      context.injector.get(PostService).listByAuthor(requireUserId(context)),
 
     post: (_parent, args, context) =>
-      context.injector
-        .get(PostService)
-        .getVisibleBySlug(args.slug, context.session?.user.id),
+      context.injector.get(PostService).getVisibleBySlug(args.slug, context.session?.user.id),
   },
 
   Mutation: {
@@ -94,12 +89,9 @@ const resolvers = {
     createdAt: (post) => post.createdAt.toISOString(),
     updatedAt: (post) => post.updatedAt.toISOString(),
     author: (post, _args, context) => context.users.load(post.authorId),
-    comments: (post, _args, context) =>
-      context.commentsByPost.load(post.id),
-    commentCount: (post, _args, context) =>
-      context.commentCountByPost.load(post.id),
-    viewerIsAuthor: (post, _args, context) =>
-      post.isAuthoredBy(context.session?.user.id),
+    comments: (post, _args, context) => context.commentsByPost.load(post.id),
+    commentCount: (post, _args, context) => context.commentCountByPost.load(post.id),
+    viewerIsAuthor: (post, _args, context) => post.isAuthoredBy(context.session?.user.id),
   },
 } satisfies Resolvers;
 

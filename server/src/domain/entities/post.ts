@@ -82,11 +82,7 @@ export class Post {
       content: content != null ? new PostContent(content) : this.content,
       published: published != null ? published : this.published,
       publishedAt:
-        published != null
-          ? published
-            ? (this.publishedAt ?? now)
-            : null
-          : this.publishedAt,
+        published != null ? (published ? (this.publishedAt ?? now) : null) : this.publishedAt,
       createdAt: this.createdAt,
       updatedAt: now,
     });

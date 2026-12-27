@@ -8,13 +8,7 @@ import type { CommentRepository } from "../repositories/comment.repository.ts";
 import type { PostRepository } from "../repositories/post.repository.ts";
 import type { SessionRepository } from "../repositories/session.repository.ts";
 import type { UserRepository } from "../repositories/user.repository.ts";
-import type {
-  Clock,
-  IdGenerator,
-  Logger,
-  RegistrationData,
-  UserRegistrar,
-} from "./ports.ts";
+import type { Clock, IdGenerator, Logger, RegistrationData, UserRegistrar } from "./ports.ts";
 
 export const DEMO_ACCOUNTS = {
   maya: { name: "Maya Chen", email: "demo@inkwell.blog", password: "demo1234" },
@@ -105,7 +99,7 @@ const seedComments = [
     postSlug: "why-we-still-write-things-down",
     author: "jon",
     content:
-      "\"Memory is a fine storyteller and a terrible witness\" is going straight into my notebook.",
+      '"Memory is a fine storyteller and a terrible witness" is going straight into my notebook.',
     age: 5 * HOUR,
   },
   {

@@ -16,8 +16,7 @@ export function createUserLoader(users: UserService): DataLoader<string, User> {
   return new DataLoader<string, User>(async (ids) => {
     const found = await users.getByIds(ids);
     return found.map(
-      (user) =>
-        user ?? new NotFoundError("The author of this content no longer exists."),
+      (user) => user ?? new NotFoundError("The author of this content no longer exists."),
     );
   });
 }

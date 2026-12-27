@@ -52,14 +52,10 @@ export class DefaultCommentService extends CommentService {
   }
 
   /** Load comments for many posts at once, grouped by post id. */
-  override async listByPosts(
-    postIds: readonly string[],
-  ): Promise<Map<string, Comment[]>> {
+  override async listByPosts(postIds: readonly string[]): Promise<Map<string, Comment[]>> {
     const uniqueIds = [...new Set(postIds)];
     const comments = await this.comments.listByPosts(uniqueIds);
-    const grouped = new Map<string, Comment[]>(
-      uniqueIds.map((postId) => [postId, []]),
-    );
+    const grouped = new Map<string, Comment[]>(uniqueIds.map((postId) => [postId, []]));
     for (const comment of comments) {
       grouped.get(comment.postId)?.push(comment);
     }
@@ -77,9 +73,7 @@ export class DefaultCommentService extends CommentService {
   }
 
   /** Count comments for many posts at once, keyed by post id. */
-  override async countByPosts(
-    postIds: readonly string[],
-  ): Promise<Map<string, number>> {
+  override async countByPosts(postIds: readonly string[]): Promise<Map<string, number>> {
     const uniqueIds = [...new Set(postIds)];
     const counts = await this.comments.countByPosts(uniqueIds);
     let total = 0;
@@ -91,11 +85,7 @@ export class DefaultCommentService extends CommentService {
     return counts;
   }
 
-  override async add(
-    authorId: string,
-    postId: string,
-    rawContent: string,
-  ): Promise<Comment> {
+  override async add(authorId: string, postId: string, rawContent: string): Promise<Comment> {
     const content = new CommentContent(rawContent);
     const post = await this.posts.findById(postId);
     if (!post || !post.published) {
@@ -129,9 +119,7 @@ export class DefaultCommentService extends CommentService {
     const comment = await this.comments.findById(commentId);
     if (!comment) throw new NotFoundError("That comment does not exist.");
     if (!(await this.canDelete(viewerId, comment))) {
-      throw new ForbiddenError(
-        "You can only delete your own comments or comments on your posts.",
-      );
+      throw new ForbiddenError("You can only delete your own comments or comments on your posts.");
     }
     const deleted = await this.comments.delete(comment.id);
     this.logger.debug("Deleted comment", {

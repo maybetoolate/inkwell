@@ -31,6 +31,4 @@ export function createAuth(orm: SqliteOrm) {
 
 export type Auth = ReturnType<typeof createAuth>;
 
-export type AuthSession = NonNullable<
-  Awaited<ReturnType<Auth["api"]["getSession"]>>
->;
+export type AuthSession = NonNullable<Awaited<ReturnType<Auth["api"]["getSession"]>>>;
