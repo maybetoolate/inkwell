@@ -5,6 +5,7 @@ allowBuilds:
   "@apollo/protobufjs": true
   better-sqlite3: true
   esbuild: true
+  lefthook: true
 minimumReleaseAgeExclude:
   - hono@5.0.6
 permissions:

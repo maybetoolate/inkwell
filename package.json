@@ -1,7 +1,7 @@
 {
   "name": "inkwell",
   "version": "1.0.0",
-  "description": "Inkwell \u2014 a demo blog with Better Auth, Drizzle SQLite, GraphQL Yoga and Apollo",
+  "description": "Inkwell — a demo blog with Better Auth, Drizzle SQLite, GraphQL Yoga and Apollo",
   "keywords": [],
   "license": "ISC",
   "author": "",
@@ -17,6 +17,7 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r --if-present run test",
     "lint": "pnpm -r run lint",
+    "prepare": "lefthook install",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm codegen:check",
@@ -36,6 +37,7 @@
   },
   "packageManager": "pnpm@12.18.0",
   "devDependencies": {
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3"
   },
   "private": true,
