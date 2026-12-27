@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { AuthLayout } from "../components/AuthLayout";
 import { AlertCircleIcon, ArrowRightIcon } from "../components/Icons";
-import { apolloClient } from "../lib/apollo";
-import { signIn, useSession } from "../lib/auth-client";
+import { signInWithEmail } from "../lib/auth-actions";
+import { useSession } from "../lib/auth-client";
 import { authErrorMessage, safeNextPath } from "../lib/format";
 
 const DEMO_EMAIL = "demo@inkwell.blog";
@@ -42,7 +42,7 @@ export function SignInPage() {
     }
 
     setSubmitting(true);
-    const { error: signInError } = await signIn.email({
+    const { error: signInError } = await signInWithEmail({
       email: email.trim().toLowerCase(),
       password,
       rememberMe: true,
@@ -54,7 +54,6 @@ export function SignInPage() {
       return;
     }
 
-    await apolloClient.clearStore();
     navigate(next, { replace: true });
   }
 
@@ -63,7 +62,7 @@ export function SignInPage() {
     setError(null);
     setDemoLoading(true);
 
-    const { error: signInError } = await signIn.email({
+    const { error: signInError } = await signInWithEmail({
       email: DEMO_EMAIL,
       password: DEMO_PASSWORD,
       rememberMe: true,
@@ -75,7 +74,6 @@ export function SignInPage() {
       return;
     }
 
-    await apolloClient.clearStore();
     navigate(next, { replace: true });
   }
 

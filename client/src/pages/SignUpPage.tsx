@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthLayout } from "../components/AuthLayout";
 import { AlertCircleIcon } from "../components/Icons";
-import { apolloClient } from "../lib/apollo";
-import { signUp, useSession } from "../lib/auth-client";
+import { signUpWithEmail } from "../lib/auth-actions";
+import { useSession } from "../lib/auth-client";
 import { authErrorMessage, safeNextPath } from "../lib/format";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -49,7 +49,7 @@ export function SignUpPage() {
     }
 
     setSubmitting(true);
-    const { error: signUpError } = await signUp.email({
+    const { error: signUpError } = await signUpWithEmail({
       name: cleanName,
       email: cleanEmail,
       password,
@@ -66,7 +66,6 @@ export function SignUpPage() {
       return;
     }
 
-    await apolloClient.clearStore();
     navigate(next, { replace: true });
   }
 

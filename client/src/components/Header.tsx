@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { apolloClient } from "../lib/apollo";
-import { signOut, useSession } from "../lib/auth-client";
+import { signOutAndClearCache } from "../lib/auth-actions";
+import { useSession } from "../lib/auth-client";
 import { Avatar } from "./Avatar";
 import { Brand } from "./Brand";
 import { LogInIcon, LogOutIcon, PenIcon } from "./Icons";
@@ -17,11 +17,8 @@ export function Header() {
   async function handleSignOut() {
     if (signingOut) return;
     setSigningOut(true);
-    const { error } = await signOut();
-    if (!error) {
-      await apolloClient.clearStore();
-      navigate("/");
-    }
+    const { error } = await signOutAndClearCache();
+    if (!error) navigate("/");
     setSigningOut(false);
   }
 
