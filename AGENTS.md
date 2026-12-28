@@ -14,6 +14,7 @@ Rolled out step by step from `anti-slop/todo.md`; the reasoning is in `anti-slop
 
 Commands:
 
+- `scripts/agent-check.sh`: after-turn hook — changed-files oxlint (`--deny-warnings`), typecheck, and unit tests; exits 2 with findings
 - `pnpm check`: typecheck, lint, format check, tests, and GraphQL codegen freshness
 - `pnpm deadcode`: unused files, exports, and dependencies (knip); report only for now
 - `pnpm dup`: duplicated logic and markup (jscpd); report only for now

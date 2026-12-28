@@ -16,7 +16,7 @@ New rules start as warnings that only changed files must pass, and CI gates come
   - Done when: the workflow is green on push and on a pull request; all six steps are separate named steps; the job is in branch protection's required checks if the team can set branch protection (note the gap if not).
   - Depends on: 1
 
-- [ ] **3. Stop new slop at the agent turn and commit**: add the after-turn hook and make changed files pass warnings, while keeping existing whole-project checks fast.
+- [x] **3. Stop new slop at the agent turn and commit**: add the after-turn hook and make changed files pass warnings, while keeping existing whole-project checks fast.
   - Changes: copy `assets/agent-check.sh` to `scripts/agent-check.sh` and adapt it for pnpm/oxlint and this monorepo (changed-files oxlint `--deny-warnings` per workspace; whole-project `pnpm typecheck` and `pnpm test`; later add `deadcode`/`dup` once zero); add Claude Code `Stop` hook in `.claude/settings.json` (exit 2 returns findings); update `lefthook.yml` `pre-commit` `lint` job to run changed/staged files with warnings denied inside each workspace instead of whole-repo `pnpm lint`; keep Prettier staged job; add the hook/commands to `AGENTS.md` commands list. Do not gate react-doctor.
   - Commands: `scripts/agent-check.sh`; `pnpm lint`; planted warning in a changed file must fail the hook/pre-commit.
   - Done when: the hook and pre-commit reject a planted warning (e.g. nested ternary or `!`) in a changed file; typecheck/test/warning checks fit under ~30s for the agent hook and ~10s for pre-commit; `AGENTS.md` lists the commands; assumptions about non-Claude agents noted.
