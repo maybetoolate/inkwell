@@ -14,7 +14,7 @@ import { DefaultPostService, type PostService } from "./services/post.service.ts
 import { SeedService } from "./services/seed.service.ts";
 import { UserService } from "./services/user.service.ts";
 
-export interface Services {
+interface Services {
   users: UserService;
   posts: PostService;
   comments: CommentService;

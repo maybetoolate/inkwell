@@ -5,7 +5,7 @@ import type { Logger } from "../services/ports.ts";
 import type { GraphQLContext } from "./context.ts";
 
 /** Maximum lifetime of a cached GraphQL response before it must be rebuilt. */
-export const RESPONSE_CACHE_TTL_MS = 5 * 60 * 1000;
+const RESPONSE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 /**
  * Mutations invalidate whole entity types, not only the entities selected in

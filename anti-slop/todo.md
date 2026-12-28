@@ -34,7 +34,7 @@ New rules start as warnings that only changed files must pass, and CI gates come
   - Done when: `pnpm lint` prints ~33 non-generated warnings across 15 files (12 nested conditionals, 11 a11y, 4 regex, 2 cognitive-complexity, 2 effect hits, 1 `!`, 1 nested template; 0 diagnostics in generated files) and exits 0; a planted nested ternary in a changed file fails the hook; oxlint 1.99.0 loads the JS plugins without crashing.
   - Depends on: 1, 3
 
-- [ ] **6. Delete dead code and gate knip**: take the verified findings to zero and make dead code fail CI/hook.
+- [x] **6. Delete dead code and gate knip**: take the verified findings to zero and make dead code fail CI/hook.
   - Changes: remove unused `@graphql-codegen/typescript` from `client/package.json`; make `findDomainError` (`server/src/graphql/errors.ts`), `authClient` (`client/src/lib/auth-client.ts`), `RESPONSE_CACHE_TTL_MS` (`server/src/graphql/cache.ts`), and `Services` (`server/src/container.ts`) file-local; delete unused `CheckIcon`, `CloseIcon`, `UserIcon`, `LayersIcon` from `client/src/components/Icons.tsx`; remove the nonexistent `main: "index.js"` fields from root and server `package.json` (knip configuration hints); add named `deadcode` CI step in `.github/workflows/ci.yml` and add `pnpm deadcode` to the agent hook once zero; add narrow `knip.jsonc` entries only if needed with comments.
   - Commands: `pnpm deadcode`; `pnpm check`.
   - Done when: `pnpm deadcode` reports 0 issues and no configuration hints; CI `deadcode` step is green and required with `ci`; a planted unused export fails it.

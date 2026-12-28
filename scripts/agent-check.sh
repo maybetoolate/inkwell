@@ -43,6 +43,7 @@ check() {
 # findings only (a clean baseline, a backlog at zero) and the hook stays within its budget.
 [ -n "$project" ] && check typecheck pnpm -s typecheck
 [ -n "$project" ] && check test pnpm -s test
+[ -n "$project" ] && check deadcode pnpm -s deadcode
 wait
 
 for f in "$tmp"/*.failed; do

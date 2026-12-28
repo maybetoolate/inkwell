@@ -7,7 +7,7 @@ import { DomainError } from "../domain/errors.ts";
  * failures may be wrapped more than once (GraphQL execution plus a DataLoader
  * or other boundary).
  */
-export function findDomainError(error: unknown): DomainError | undefined {
+function findDomainError(error: unknown): DomainError | undefined {
   const seen = new Set<unknown>();
   let current: unknown = error;
 
