@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreDependencies": [
+    // WASI fallback for oxc-resolver on Android/Termux hosts where the native binding fails to load
+    "@oxc-resolver/binding-wasm32-wasi",
+  ],
+}

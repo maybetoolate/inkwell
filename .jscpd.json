@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/kucherenko/jscpd/master/packages/jscpd/schema.json",
+  "path": ["client/src", "server/src"],
+  "format": ["typescript", "javascript"],
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/*.test.*", "**/generated/**", "**/*.d.ts"],
+  "minLines": 6,
+  "minTokens": 40,
+  "reporters": ["console"]
+}
