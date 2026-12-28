@@ -15,7 +15,7 @@
     "typescript/consistent-type-definitions": "warn",
     // Covers sonarjs/no-dead-store, which is left out of the sonarjs list below.
     "no-useless-assignment": "warn",
-    "import/no-cycle": "warn",
+    "import/no-cycle": "error",
     // SonarJS recommended rules, listed because a JSON config cannot load a plugin preset.
     // Left out: no-unused-vars and unused-import (covered by oxlint no-unused-vars), and
     // no-dead-store (covered by no-useless-assignment). Library rules for packages this repo
@@ -200,5 +200,82 @@
     "sonarjs/synchronous-exception-assertions": "warn",
     "sonarjs/no-duplicate-parameterized-test-case": "warn",
     "sonarjs/avoid-mutating-nested-properties-of-shallow-clones": "warn"
-  }
+  },
+  "overrides": [
+    {
+      // README "Server layers": domain is the framework-free business core with no I/O.
+      "files": ["src/domain/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(?:[^./]|/)",
+                "message": "Domain is framework-free and has no I/O. Import only files inside src/domain/; put side effects behind a port implemented in infrastructure/ and orchestrated by services."
+              },
+              {
+                "regex": "^(?:(?:\\.\\./){2,}|\\.\\./(?:app|auth|container|db|env|graphql|infrastructure|main|repositories|runtime|services)(?:/|\\.ts$|$))",
+                "message": "Domain must not import outside src/domain/. Keep business logic in domain/; cross-layer orchestration belongs in services/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // README "Server layers": services orchestrate domain objects and ports, never adapters or transport.
+      "files": ["src/services/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)(?:infrastructure|db|graphql)(?:[-/]|$)",
+                "message": "Services orchestrate domain objects and repository ports only: do not import infrastructure/, db/, or graphql. Depend on services/ports.ts and repositories/*.repository.ts; wire adapters in runtime.ts and container.ts."
+              },
+              {
+                "regex": "(?:^|/)(?:container|runtime|app|auth|env|main)\\.ts$",
+                "message": "Services must not import the composition root or entrypoints (container.ts, runtime.ts, app.ts, auth.ts, env.ts, main.ts). Receive dependencies through constructor parameters typed by services/ports.ts and repository ports."
+              },
+              {
+                "regex": "(?:^|/)repositories/drizzle(?:/|$)",
+                "message": "Services depend on repository ports, not Drizzle adapters. Import the port from repositories/*.repository.ts and let container.ts inject the implementation."
+              },
+              {
+                "regex": "^(?:drizzle-orm|better-sqlite3)(?:/|$)",
+                "message": "Services must stay persistence-agnostic: use repository ports instead of importing drizzle-orm or better-sqlite3; adapters live in repositories/drizzle and infrastructure/database."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // README "GraphQL Modules composes the transport layer": modules resolve services through context.
+      "files": ["src/graphql/modules/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)(?:infrastructure|db|repositories)(?:/|$)",
+                "message": "GraphQL modules may import services, context, and GraphQL Modules, not infrastructure/, db/, or repositories/. Read services via context.injector and wire adapters in createGraphQL()/runtime.ts."
+              },
+              {
+                "regex": "(?:^|/)(?:container|runtime)\\.ts$",
+                "message": "GraphQL modules must not import the composition root (container.ts or runtime.ts). Use the services bound on context.injector and the request context (session, loaders)."
+              },
+              {
+                "regex": "^(?:drizzle-orm|better-sqlite3)(?:/|$)",
+                "message": "GraphQL modules must go through services and repository ports, not drizzle-orm or better-sqlite3; adapters live in repositories/drizzle and infrastructure/."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

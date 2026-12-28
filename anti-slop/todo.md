@@ -40,7 +40,7 @@ New rules start as warnings that only changed files must pass, and CI gates come
   - Done when: `pnpm deadcode` reports 0 issues and no configuration hints; CI `deadcode` step is green and required with `ci`; a planted unused export fails it.
   - Depends on: 1, 2, 3
 
-- [ ] **7. Enforce server layer boundaries**: encode the README's documented architecture as three error-level import rules plus cycle detection.
+- [x] **7. Enforce server layer boundaries**: encode the README's documented architecture as three error-level import rules plus cycle detection.
   - Changes: `server/.oxlintrc.json` overrides for `src/domain/**`, `src/services/**`, and `src/graphql/modules/**` with native `no-restricted-imports` patterns and messages saying where the import belongs; `import/no-cycle` at `error`; keep generated files ignored. Rules: domain imports nothing outside `domain/`; services may import domain, repository ports, `./ports.ts` but not `infrastructure`, `db`, `graphql`, `container.ts`, `runtime.ts`, `repositories/drizzle`; graphql modules may import services/context/GraphQL Modules but not `container.ts`, `runtime.ts`, `infrastructure/**`, `db/**`, `repositories/**`.
   - Commands: `pnpm lint`; `pnpm check`.
   - Done when: `pnpm lint` reports 0 boundary/cycle violations on current code; a planted import from each forbidden layer fails with the configured message; no disable comments added.
