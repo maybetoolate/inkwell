@@ -10,7 +10,7 @@ New rules start as warnings that only changed files must pass, and CI gates come
   - Done when: all three commands run from the repo root and report those counts (or the updated ones), `AGENTS.md` exists, and nothing is gated.
   - Depends on: none
 
-- [ ] **2. Add GitHub Actions CI for the existing checks**: put the green baseline behind a remote gate before adding more.
+- [x] **2. Add GitHub Actions CI for the existing checks**: put the green baseline behind a remote gate before adding more.
   - Changes: new `.github/workflows/ci.yml` triggered on `push` and `pull_request`; Node 24 + pnpm 12 (`pnpm/action-setup` with version from `packageManager`, `actions/setup-node` cache pnpm), `pnpm install --frozen-lockfile`; named steps `typecheck` (`pnpm typecheck`), `lint` (`pnpm lint`), `format:check` (`pnpm format:check`), `test` (`pnpm test`), `codegen:check` (`pnpm codegen:check`), `build` (`pnpm build`). Keep one `ci` job unless a slow step needs its own; full checkout so `codegen:check`'s `git diff --exit-code` works.
   - Commands: `pnpm check` (local equivalent), `pnpm build`; in CI: each named step.
   - Done when: the workflow is green on push and on a pull request; all six steps are separate named steps; the job is in branch protection's required checks if the team can set branch protection (note the gap if not).
