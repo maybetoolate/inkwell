@@ -22,7 +22,7 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm codegen:check",
     "deadcode": "knip",
     "dup": "jscpd && jscpd --config .jscpd.markup.json",
-    "react-doctor": "npx -y --min-release-age=7 react-doctor@latest --no-telemetry --no-supply-chain .",
+    "react-doctor": "npx --prefix \"${TMPDIR:-/tmp}\" -y --min-release-age=7 react-doctor@latest --no-telemetry --no-supply-chain .",
     "codegen": "pnpm --filter server schema:emit && pnpm --filter server codegen && pnpm --filter client codegen",
     "codegen:check": "pnpm codegen && git diff --exit-code -- server/schema.graphql server/src/graphql/modules client/src/lib/graphql/generated.ts",
     "db:generate": "pnpm --filter server db:generate",

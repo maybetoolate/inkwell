@@ -17,3 +17,6 @@ server/data/
 *.db
 *.db-shm
 *.db-wal
+
+# Anti-slop report output written by the weekly report workflow
+reports/

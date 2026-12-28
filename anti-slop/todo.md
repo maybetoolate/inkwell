@@ -58,7 +58,7 @@ New rules start as warnings that only changed files must pass, and CI gates come
   - Done when: root `pnpm test` runs both server and client suites and all pass; a planted wrong `safeNextPath` behavior fails CI and the agent hook; CI `test` step stays under budget.
   - Depends on: 2, 3
 
-- [ ] **10. Add the weekly scheduled anti-slop report**: keep `@latest` react-doctor and duplicate drift visible without blocking PRs.
+- [x] **10. Add the weekly scheduled anti-slop report**: keep `@latest` react-doctor and duplicate drift visible without blocking PRs.
   - Changes: `.github/workflows/anti-slop-report.yml` on weekly schedule (Mondays 06:00 UTC) and `workflow_dispatch`; one job posts/updates a single open issue titled `Anti-slop report`, assigned to repo maintainer (Saptarshi); body runs `pnpm -s react-doctor` full scan and a full `pnpm -s dup` / jscpd report; upload report artifacts; use the repo's Node/pnpm setup steps; no failure threshold.
   - Commands: manual `workflow_dispatch`; `pnpm react-doctor`; `pnpm dup`.
   - Done when: workflow runs green from `workflow_dispatch` and updates exactly one open issue with both report sections; it creates no PR-blocking check.

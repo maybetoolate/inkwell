@@ -1,0 +1,71 @@
+name: Anti-slop report
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: install
+        run: pnpm install --frozen-lockfile
+
+      - name: Collect reports
+        env:
+          FORCE_COLOR: "0"
+        run: |
+          strip_ansi() {
+            node -e 'const fs = require("node:fs"); process.stdout.write(fs.readFileSync(0, "utf8").replace(/\u001b\[[0-9;]*[A-Za-z]/g, ""))'
+          }
+          mkdir -p reports
+          {
+            echo "## Duplicates"
+            echo
+            echo '```'
+            pnpm -s dup 2>&1 | tee reports/dup.txt | strip_ansi || true
+            echo '```'
+            echo
+            echo "## react-doctor"
+            echo
+            echo '```'
+            pnpm -s react-doctor 2>&1 | tee reports/react-doctor.txt | sed -n '/Scanned .* files/,$p' | strip_ansi || true
+            echo '```'
+            echo
+            echo "Full reports: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > report.md
+          pnpm exec jscpd -c .jscpd.json -r json -o reports/jscpd-logic >/dev/null 2>&1 || true
+          pnpm exec jscpd -c .jscpd.markup.json -r json -o reports/jscpd-markup >/dev/null 2>&1 || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: anti-slop-reports
+          path: reports/
+
+      - name: Update issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --state open --search 'in:title "Anti-slop report"' --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue edit "$n" --body-file report.md --add-assignee maybetoolate
+          else
+            gh issue create --title 'Anti-slop report' --body-file report.md --assignee maybetoolate
+          fi
