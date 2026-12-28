@@ -52,7 +52,7 @@ New rules start as warnings that only changed files must pass, and CI gates come
   - Done when: both jscpd configs report 0 clones; a planted copy-pasted 8-line logic block fails pre-commit and CI; the existing auth pages still render and pass typecheck/build; `AGENTS.md` lists `pnpm dup`.
   - Depends on: 1, 2, 3
 
-- [ ] **9. Add client unit tests for pure logic**: cover the client's pure helpers before considering mutation testing.
+- [x] **9. Add client unit tests for pure logic**: cover the client's pure helpers before considering mutation testing.
   - Changes: add `tsx` devDependency and a `test` script in `client/package.json` (`node --import tsx --test "test/**/*.test.ts"`, matching the server runner) so root `pnpm test` picks it up; add `client/test/format.test.ts` covering `safeNextPath` (relative paths allowed, absolute/protocol-relative/external rejected), `authErrorMessage` fallback and GraphQL error extraction, `formatDate`/`formatRelativeTime`, `initialsOf`, `wordCount`/`readingTimeOf`, `paragraphsOf`, `coverVariant`; add tests for any pure auth helpers if extracted in step 8.
   - Commands: `pnpm test`; `pnpm check`.
   - Done when: root `pnpm test` runs both server and client suites and all pass; a planted wrong `safeNextPath` behavior fails CI and the agent hook; CI `test` step stays under budget.

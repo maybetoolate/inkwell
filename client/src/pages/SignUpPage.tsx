@@ -3,18 +3,8 @@ import { Link } from "react-router-dom";
 import { AuthErrorAlert, AuthPasswordField, AuthSubmitButton } from "../components/AuthForm";
 import { AuthLayout } from "../components/AuthLayout";
 import { signUpWithEmail } from "../lib/auth-actions";
-import { authErrorMessage } from "../lib/format";
+import { authErrorMessage, isValidEmail } from "../lib/format";
 import { useAuthRedirect } from "../lib/use-auth-redirect";
-
-function isValidEmail(value: string): boolean {
-  const parts = value.split("@");
-  if (parts.length !== 2) return false;
-  const local = parts[0];
-  const domain = parts[1];
-  if (!local || !domain || /\s/.test(value)) return false;
-  const labels = domain.split(".");
-  return labels.length >= 2 && labels.every((label) => label.length > 0);
-}
 
 export function SignUpPage() {
   const { navigate, location, next } = useAuthRedirect();

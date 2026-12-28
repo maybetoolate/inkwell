@@ -63,6 +63,16 @@ export function coverVariant(slug: string): number {
   return hash % 4;
 }
 
+export function isValidEmail(value: string): boolean {
+  const parts = value.split("@");
+  if (parts.length !== 2) return false;
+  const local = parts[0];
+  const domain = parts[1];
+  if (!local || !domain || /\s/.test(value)) return false;
+  const labels = domain.split(".");
+  return labels.length >= 2 && labels.every((label) => label.length > 0);
+}
+
 export function safeNextPath(search: string): string {
   const next = new URLSearchParams(search).get("next");
   if (!next || !next.startsWith("/") || next.startsWith("//")) return "/";
