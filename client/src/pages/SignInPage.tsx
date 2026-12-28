@@ -1,35 +1,26 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { AuthErrorAlert, AuthPasswordField, AuthSubmitButton } from "../components/AuthForm";
 import { Avatar } from "../components/Avatar";
 import { AuthLayout } from "../components/AuthLayout";
-import { AlertCircleIcon, ArrowRightIcon } from "../components/Icons";
+import { ArrowRightIcon } from "../components/Icons";
 import { signInWithEmail } from "../lib/auth-actions";
-import { useSession } from "../lib/auth-client";
-import { authErrorMessage, safeNextPath } from "../lib/format";
+import { authErrorMessage } from "../lib/format";
+import { useAuthRedirect } from "../lib/use-auth-redirect";
 
 const DEMO_EMAIL = "demo@inkwell.blog";
 const DEMO_PASSWORD = "demo1234";
 
 export function SignInPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const next = safeNextPath(location.search);
-  const { data: session } = useSession();
+  const { navigate, location, next } = useAuthRedirect();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
 
   const busy = submitting || demoLoading;
-
-  useEffect(() => {
-    if (session && !busy) {
-      navigate(next, { replace: true });
-    }
-  }, [session, busy, next, navigate]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,12 +80,7 @@ export function SignInPage() {
       }
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        {error && (
-          <div className="form-alert" role="alert">
-            <AlertCircleIcon width={19} height={19} />
-            <span>{error}</span>
-          </div>
-        )}
+        <AuthErrorAlert error={error} />
 
         <div className="form-field">
           <label htmlFor="signin-email">Email address</label>
@@ -106,43 +92,25 @@ export function SignInPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={busy}
-            autoFocus
           />
         </div>
 
-        <div className="form-field">
-          <div className="label-row">
-            <label htmlFor="signin-password">Password</label>
-            <button
-              type="button"
-              className="text-btn"
-              onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? "Hide" : "Show"}
-            </button>
-          </div>
-          <input
-            id="signin-password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
-            placeholder="Your password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            disabled={busy}
-          />
-        </div>
+        <AuthPasswordField
+          id="signin-password"
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+          placeholder="Your password"
+          disabled={busy}
+        />
 
-        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>
-          {submitting ? (
-            <>
-              <span className="spinner spinner--sm" aria-hidden="true" />
-              Signing in…
-            </>
-          ) : (
-            "Sign in"
-          )}
-        </button>
+        <AuthSubmitButton
+          busy={busy}
+          submitting={submitting}
+          label="Sign in"
+          busyLabel="Signing in…"
+        />
       </form>
 
       <div className="auth-divider">

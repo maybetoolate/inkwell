@@ -46,7 +46,7 @@ New rules start as warnings that only changed files must pass, and CI gates come
   - Done when: `pnpm lint` reports 0 boundary/cycle violations on current code; a planted import from each forbidden layer fails with the configured message; no disable comments added.
   - Depends on: 5
 
-- [ ] **8. Remove duplicate clones and gate jscpd**: merge the three clone sites, then turn the plain threshold-0 jscpd gate on everywhere.
+- [x] **8. Remove duplicate clones and gate jscpd**: merge the three clone sites, then turn the plain threshold-0 jscpd gate on everywhere.
   - Changes: extract the shared `isAsyncIterable` predicate used by `server/src/graphql/cache.ts` and `server/src/graphql/modules-plugin.ts` into one module; extract shared auth form helpers/components for `SignInPage.tsx` and `SignUpPage.tsx` (redirect/state wiring, password visibility field, error alert, submit button) without merging their distinct copy; extract the shared post meta row used by `DashboardPage.tsx` and `PostPage.tsx` into a component; set `"threshold": 0` in `.jscpd.json` and `.jscpd.markup.json`; add `dup` to the `pre-commit` hook, agent hook, and CI (named `dup` step).
   - Commands: `pnpm dup`; `pnpm check`.
   - Done when: both jscpd configs report 0 clones; a planted copy-pasted 8-line logic block fails pre-commit and CI; the existing auth pages still render and pass typecheck/build; `AGENTS.md` lists `pnpm dup`.

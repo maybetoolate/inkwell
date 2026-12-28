@@ -44,6 +44,7 @@ check() {
 [ -n "$project" ] && check typecheck pnpm -s typecheck
 [ -n "$project" ] && check test pnpm -s test
 [ -n "$project" ] && check deadcode pnpm -s deadcode
+[ -n "$project" ] && check dup pnpm -s dup
 wait
 
 for f in "$tmp"/*.failed; do

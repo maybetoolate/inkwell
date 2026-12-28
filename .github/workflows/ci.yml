@@ -37,6 +37,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm deadcode
 
+      - name: dup
+        if: ${{ !cancelled() }}
+        run: pnpm dup
+
       - name: format:check
         if: ${{ !cancelled() }}
         run: pnpm format:check

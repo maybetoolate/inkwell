@@ -10,6 +10,9 @@ pre-commit:
       glob: "*.{js,jsx,ts,tsx}"
       run: scripts/lint-changed.sh {staged_files}
 
+    - name: dup
+      run: pnpm -s dup
+
 pre-push:
   jobs:
     - name: check

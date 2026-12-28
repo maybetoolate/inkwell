@@ -1,6 +1,7 @@
 import type { execute as graphqlExecute, subscribe as graphqlSubscribe } from "graphql";
 import type { Application, OperationController } from "graphql-modules";
 import type { Plugin } from "graphql-yoga";
+import { isAsyncIterable } from "./async-iterable.ts";
 
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return (
@@ -8,15 +9,6 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
     value !== null &&
     "then" in value &&
     typeof (value as { then?: unknown }).then === "function"
-  );
-}
-
-function isAsyncIterableValue(value: unknown): value is AsyncIterable<unknown> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    Symbol.asyncIterator in value &&
-    typeof (value as { [Symbol.asyncIterator]?: unknown })[Symbol.asyncIterator] === "function"
   );
 }
 
@@ -79,7 +71,7 @@ function withControllerLifecycle<T>(
 }
 
 function withResolvedResultLifecycle(result: unknown, controller: OperationController): unknown {
-  if (isAsyncIterableValue(result)) {
+  if (isAsyncIterable(result)) {
     return withControllerLifecycle(result, controller);
   }
   controller.destroy();

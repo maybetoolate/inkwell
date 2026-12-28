@@ -2,6 +2,7 @@ import { createInMemoryCache, useResponseCache, type Cache } from "@envelop/resp
 import { Kind, OperationTypeNode, getOperationAST, type DocumentNode } from "graphql";
 import type { Plugin } from "graphql-yoga";
 import type { Logger } from "../services/ports.ts";
+import { isAsyncIterable } from "./async-iterable.ts";
 import type { GraphQLContext } from "./context.ts";
 
 /** Maximum lifetime of a cached GraphQL response before it must be rebuilt. */
@@ -63,15 +64,6 @@ function collectMutationFieldNames(
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isAsyncIterable(value: unknown): value is AsyncIterable<unknown> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    Symbol.asyncIterator in value &&
-    typeof (value as { [Symbol.asyncIterator]?: unknown })[Symbol.asyncIterator] === "function"
-  );
 }
 
 const CACHE_METADATA_KEYS = new Set(["__responseCacheTypeName", "__responseCacheId"]);

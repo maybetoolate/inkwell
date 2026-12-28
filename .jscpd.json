@@ -5,5 +5,6 @@
   "ignore": ["**/node_modules/**", "**/dist/**", "**/*.test.*", "**/generated/**", "**/*.d.ts"],
   "minLines": 6,
   "minTokens": 40,
+  "threshold": 0,
   "reporters": ["console"]
 }

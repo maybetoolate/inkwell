@@ -4,14 +4,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { CommentsSection } from "../components/CommentsSection";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import {
-  ArrowLeftIcon,
-  ClockIcon,
-  MessageCircleIcon,
-  PenIcon,
-  TrashIcon,
-} from "../components/Icons";
+import { ArrowLeftIcon, PenIcon, TrashIcon } from "../components/Icons";
 import { PostCover } from "../components/PostCover";
+import { PostMeta } from "../components/PostMeta";
 import { ErrorState } from "../components/StatePanels";
 import { apolloClient } from "../lib/apollo";
 import { DeletePostDocument, PostBySlugDocument } from "../lib/graphql";
@@ -19,7 +14,7 @@ import { authErrorMessage, formatDate, paragraphsOf } from "../lib/format";
 
 function PostSkeleton() {
   return (
-    <div className="article-skeleton" role="status" aria-label="Loading story">
+    <output className="article-skeleton" aria-label="Loading story">
       <div className="skeleton skeleton--line skeleton--w40" />
       <div className="skeleton skeleton--title" />
       <div className="skeleton skeleton--title skeleton--short" />
@@ -28,7 +23,7 @@ function PostSkeleton() {
       <div className="skeleton skeleton--text" />
       <div className="skeleton skeleton--text" />
       <div className="skeleton skeleton--text skeleton--short" />
-    </div>
+    </output>
   );
 }
 
@@ -133,7 +128,7 @@ export function PostPage() {
         )}
 
         {!post.published && (
-          <div className="draft-banner" role="status">
+          <output className="draft-banner">
             <span className="status-dot" aria-hidden="true" />
             <div>
               <strong>This is a draft.</strong> Only you can see it. Publish it from the editor when
@@ -142,7 +137,7 @@ export function PostPage() {
             <Link to={`/edit/${post.slug}`} className="btn btn-secondary btn-sm">
               Continue editing
             </Link>
-          </div>
+          </output>
         )}
 
         <header className="article-header reveal">
@@ -161,14 +156,7 @@ export function PostPage() {
               </span>
             </div>
             <span className="byline-divider" aria-hidden="true" />
-            <span className="meta-item meta-item--icon">
-              <ClockIcon width={15} height={15} />
-              {post.readingTime} min read
-            </span>
-            <span className="meta-item meta-item--icon">
-              <MessageCircleIcon width={15} height={15} />
-              {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}
-            </span>
+            <PostMeta post={post} iconSize={15} />
           </div>
         </header>
 

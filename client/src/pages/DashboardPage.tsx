@@ -1,17 +1,10 @@
 import { useMutation, useQuery } from "@apollo/client/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import {
-  ClockIcon,
-  EyeIcon,
-  FileTextIcon,
-  MessageCircleIcon,
-  PenIcon,
-  PlusIcon,
-  TrashIcon,
-} from "../components/Icons";
+import { EyeIcon, FileTextIcon, PenIcon, PlusIcon, TrashIcon } from "../components/Icons";
 import { PostCover } from "../components/PostCover";
+import { PostMeta } from "../components/PostMeta";
 import { EmptyState, ErrorState } from "../components/StatePanels";
 import { useSession } from "../lib/auth-client";
 import {
@@ -19,15 +12,15 @@ import {
   MyPostsDocument,
   type PostSummaryFieldsFragment,
 } from "../lib/graphql";
-import { authErrorMessage, formatDate, formatRelativeTime } from "../lib/format";
+import { authErrorMessage, formatRelativeTime } from "../lib/format";
 
 function DashboardSkeleton() {
   return (
-    <div className="dashboard-skeleton" role="status" aria-label="Loading your posts">
+    <output className="dashboard-skeleton" aria-label="Loading your posts">
       {[0, 1, 2].map((item) => (
         <div key={item} className="skeleton skeleton--row" />
       ))}
-    </div>
+    </output>
   );
 }
 
@@ -63,6 +56,99 @@ export function DashboardPage() {
     } finally {
       setDeleting(false);
     }
+  }
+
+  let content: ReactNode;
+  if (loading && !data) {
+    content = <DashboardSkeleton />;
+  } else if (error && !data) {
+    content = (
+      <ErrorState
+        title="Your desk could not be loaded"
+        message={error.message || "Check that the API server is running and try again."}
+        onRetry={() => void refetch()}
+      />
+    );
+  } else if (posts.length === 0) {
+    content = (
+      <EmptyState
+        icon={<FileTextIcon width={24} height={24} />}
+        title="A clean desk, a blank page"
+        description="You have not written anything yet. Start a draft or publish your first story right away."
+        action={
+          <Link to="/write" className="btn btn-primary">
+            <PlusIcon width={17} height={17} />
+            Write your first post
+          </Link>
+        }
+      />
+    );
+  } else {
+    content = (
+      <ul className="post-rows">
+        {posts.map((post, index) => (
+          <li
+            key={post.id}
+            className="post-row reveal"
+            style={{ animationDelay: `${Math.min(index, 5) * 55}ms` }}
+          >
+            <Link
+              to={`/posts/${post.slug}`}
+              className="post-row-cover"
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <PostCover slug={post.slug} title={post.title} index={index} />
+            </Link>
+
+            <div className="post-row-main">
+              <div className="post-row-badges">
+                <span
+                  className={`status-pill ${
+                    post.published ? "status-pill--live" : "status-pill--draft"
+                  }`}
+                >
+                  <span className="status-dot" aria-hidden="true" />
+                  {post.published ? "Published" : "Draft"}
+                </span>
+                <span className="post-row-updated">
+                  Updated {formatRelativeTime(post.updatedAt)}
+                </span>
+              </div>
+
+              <Link to={`/posts/${post.slug}`} className="post-row-title">
+                {post.title}
+              </Link>
+              <p className="post-row-excerpt">{post.excerpt}</p>
+
+              <div className="post-row-meta">
+                <PostMeta post={post} showDate />
+              </div>
+            </div>
+
+            <div className="post-row-actions">
+              <Link to={`/posts/${post.slug}`} className="btn btn-ghost btn-sm">
+                <EyeIcon width={16} height={16} />
+                View
+              </Link>
+              <Link to={`/edit/${post.slug}`} className="btn btn-secondary btn-sm">
+                <PenIcon width={15} height={15} />
+                Edit
+              </Link>
+              <button
+                type="button"
+                className="icon-btn icon-btn--danger"
+                onClick={() => setPendingDelete(post)}
+                aria-label={`Delete ${post.title}`}
+                title="Delete post"
+              >
+                <TrashIcon width={17} height={17} />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
   }
 
   return (
@@ -126,103 +212,7 @@ export function DashboardPage() {
         </p>
       )}
 
-      {loading && !data ? (
-        <DashboardSkeleton />
-      ) : error && !data ? (
-        <ErrorState
-          title="Your desk could not be loaded"
-          message={error.message || "Check that the API server is running and try again."}
-          onRetry={() => void refetch()}
-        />
-      ) : posts.length === 0 ? (
-        <EmptyState
-          icon={<FileTextIcon width={24} height={24} />}
-          title="A clean desk, a blank page"
-          description="You have not written anything yet. Start a draft or publish your first story right away."
-          action={
-            <Link to="/write" className="btn btn-primary">
-              <PlusIcon width={17} height={17} />
-              Write your first post
-            </Link>
-          }
-        />
-      ) : (
-        <ul className="post-rows">
-          {posts.map((post, index) => (
-            <li
-              key={post.id}
-              className="post-row reveal"
-              style={{ animationDelay: `${Math.min(index, 5) * 55}ms` }}
-            >
-              <Link
-                to={`/posts/${post.slug}`}
-                className="post-row-cover"
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <PostCover slug={post.slug} title={post.title} index={index} />
-              </Link>
-
-              <div className="post-row-main">
-                <div className="post-row-badges">
-                  <span
-                    className={`status-pill ${
-                      post.published ? "status-pill--live" : "status-pill--draft"
-                    }`}
-                  >
-                    <span className="status-dot" aria-hidden="true" />
-                    {post.published ? "Published" : "Draft"}
-                  </span>
-                  <span className="post-row-updated">
-                    Updated {formatRelativeTime(post.updatedAt)}
-                  </span>
-                </div>
-
-                <Link to={`/posts/${post.slug}`} className="post-row-title">
-                  {post.title}
-                </Link>
-                <p className="post-row-excerpt">{post.excerpt}</p>
-
-                <div className="post-row-meta">
-                  <span className="meta-item meta-item--icon">
-                    <ClockIcon width={14} height={14} />
-                    {post.readingTime} min read
-                  </span>
-                  <span className="meta-item meta-item--icon">
-                    <MessageCircleIcon width={14} height={14} />
-                    {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}
-                  </span>
-                  <span className="meta-item">
-                    {post.published && post.publishedAt
-                      ? `Published ${formatDate(post.publishedAt)}`
-                      : `Created ${formatDate(post.createdAt)}`}
-                  </span>
-                </div>
-              </div>
-
-              <div className="post-row-actions">
-                <Link to={`/posts/${post.slug}`} className="btn btn-ghost btn-sm">
-                  <EyeIcon width={16} height={16} />
-                  View
-                </Link>
-                <Link to={`/edit/${post.slug}`} className="btn btn-secondary btn-sm">
-                  <PenIcon width={15} height={15} />
-                  Edit
-                </Link>
-                <button
-                  type="button"
-                  className="icon-btn icon-btn--danger"
-                  onClick={() => setPendingDelete(post)}
-                  aria-label={`Delete ${post.title}`}
-                  title="Delete post"
-                >
-                  <TrashIcon width={17} height={17} />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {content}
 
       <ConfirmDialog
         open={pendingDelete !== null}

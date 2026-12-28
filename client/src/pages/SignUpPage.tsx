@@ -1,31 +1,29 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { AuthErrorAlert, AuthPasswordField, AuthSubmitButton } from "../components/AuthForm";
 import { AuthLayout } from "../components/AuthLayout";
-import { AlertCircleIcon } from "../components/Icons";
 import { signUpWithEmail } from "../lib/auth-actions";
-import { useSession } from "../lib/auth-client";
-import { authErrorMessage, safeNextPath } from "../lib/format";
+import { authErrorMessage } from "../lib/format";
+import { useAuthRedirect } from "../lib/use-auth-redirect";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function isValidEmail(value: string): boolean {
+  const parts = value.split("@");
+  if (parts.length !== 2) return false;
+  const local = parts[0];
+  const domain = parts[1];
+  if (!local || !domain || /\s/.test(value)) return false;
+  const labels = domain.split(".");
+  return labels.length >= 2 && labels.every((label) => label.length > 0);
+}
 
 export function SignUpPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const next = safeNextPath(location.search);
-  const { data: session } = useSession();
+  const { navigate, location, next } = useAuthRedirect();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (session && !submitting) {
-      navigate(next, { replace: true });
-    }
-  }, [session, submitting, next, navigate]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,7 +37,7 @@ export function SignUpPage() {
       setError("Tell us what to call you — names need at least 2 characters.");
       return;
     }
-    if (!EMAIL_PATTERN.test(cleanEmail)) {
+    if (!isValidEmail(cleanEmail)) {
       setError("Enter a valid email address.");
       return;
     }
@@ -81,12 +79,7 @@ export function SignUpPage() {
       }
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        {error && (
-          <div className="form-alert" role="alert">
-            <AlertCircleIcon width={19} height={19} />
-            <span>{error}</span>
-          </div>
-        )}
+        <AuthErrorAlert error={error} />
 
         <div className="form-field">
           <label htmlFor="signup-name">Your name</label>
@@ -99,7 +92,6 @@ export function SignUpPage() {
             onChange={(event) => setName(event.target.value)}
             maxLength={80}
             disabled={submitting}
-            autoFocus
           />
         </div>
 
@@ -116,44 +108,24 @@ export function SignUpPage() {
           />
         </div>
 
-        <div className="form-field">
-          <div className="label-row">
-            <label htmlFor="signup-password">Password</label>
-            <button
-              type="button"
-              className="text-btn"
-              onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? "Hide" : "Show"}
-            </button>
-          </div>
-          <input
-            id="signup-password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="new-password"
-            placeholder="At least 8 characters"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            minLength={8}
-            aria-describedby="signup-password-hint"
-            disabled={submitting}
-          />
-          <span id="signup-password-hint" className="field-hint">
-            Use 8 or more characters. Your password is hashed by Better Auth.
-          </span>
-        </div>
+        <AuthPasswordField
+          id="signup-password"
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          autoComplete="new-password"
+          placeholder="At least 8 characters"
+          disabled={submitting}
+          minLength={8}
+          hint="Use 8 or more characters. Your password is hashed by Better Auth."
+        />
 
-        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={submitting}>
-          {submitting ? (
-            <>
-              <span className="spinner spinner--sm" aria-hidden="true" />
-              Creating your account…
-            </>
-          ) : (
-            "Create account"
-          )}
-        </button>
+        <AuthSubmitButton
+          busy={submitting}
+          submitting={submitting}
+          label="Create account"
+          busyLabel="Creating your account…"
+        />
       </form>
 
       <div className="auth-divider">
