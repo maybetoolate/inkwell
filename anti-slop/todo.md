@@ -22,7 +22,7 @@ New rules start as warnings that only changed files must pass, and CI gates come
   - Done when: the hook and pre-commit reject a planted warning (e.g. nested ternary or `!`) in a changed file; typecheck/test/warning checks fit under ~30s for the agent hook and ~10s for pre-commit; `AGENTS.md` lists the commands; assumptions about non-Claude agents noted.
   - Depends on: 1, 2
 
-- [ ] **4. Enable `exactOptionalPropertyTypes` on the client**: finish strict TypeScript across both workspaces.
+- [x] **4. Enable `exactOptionalPropertyTypes` on the client**: finish strict TypeScript across both workspaces.
   - Changes: `client/tsconfig.app.json` and `client/tsconfig.node.json` add `"exactOptionalPropertyTypes": true`; fix the 3 errors — `AvatarProps.image` in `client/src/components/Avatar.tsx` allows `string | null | undefined` (or callers omit undefined) for `CommentsSection.tsx:80` and `Header.tsx:58`; resolve `GraphQL17Alpha9Handler` optional stream-info assignment in `client/src/lib/apollo.ts:11` without `any`/`!`/ignore comments.
   - Commands: `pnpm typecheck`; `pnpm build`.
   - Done when: `pnpm typecheck` passes with the flag on in both client projects and the server keeps it on; no new suppressions.

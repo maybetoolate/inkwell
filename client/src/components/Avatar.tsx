@@ -2,7 +2,7 @@ import { initialsOf } from "../lib/format";
 
 interface AvatarProps {
   name: string;
-  image?: string | null;
+  image?: string | null | undefined;
   size?: "xs" | "sm" | "md" | "lg";
   className?: string;
 }
