@@ -7,16 +7,16 @@
   "author": "",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env ./src/main.ts",
+    "dev": "bun --watch ./src/main.ts",
     "start": "tsc && node --env-file-if-exists=.env ./dist/main.js",
     "build": "tsc",
     "typecheck": "tsc -p tsconfig.check.json",
-    "test": "node --import tsx --test \"test/**/*.test.ts\"",
-    "schema:emit": "tsx ./scripts/emit-schema.ts",
+    "test": "bun test test",
+    "schema:emit": "bun ./scripts/emit-schema.ts",
     "codegen": "graphql-codegen --config codegen.yml",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file-if-exists=.env ./src/db/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=.env ./src/db/seed.ts",
+    "db:migrate": "bun ./src/db/migrate.ts",
+    "db:seed": "bun ./src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "lint": "oxlint src scripts test"
   },
@@ -45,7 +45,6 @@
     "@types/node": "^26.6.12",
     "drizzle-kit": "^0.31.11",
     "oxlint": "^1.99.0",
-    "tsx": "^4.23.16",
     "typescript": "~7.1.2"
   }
 }

@@ -12,7 +12,7 @@ import { UserRepository } from "../../src/repositories/user.repository.ts";
 import { Clock, IdGenerator, Logger, type LogFields } from "../../src/services/ports.ts";
 import { createInMemoryDatabase, type InMemoryDatabase } from "./in-memory-database.ts";
 
-export interface CapturedLog {
+interface CapturedLog {
   level: "debug" | "info" | "warn" | "error";
   message: string;
   fields: LogFields | undefined;
@@ -44,7 +44,7 @@ export function createTestUser(overrides: Partial<TestUser> = {}): User {
   });
 }
 
-export function createTestSession(user: TestUser = TEST_USER): AuthSession {
+function createTestSession(user: TestUser = TEST_USER): AuthSession {
   return {
     session: {
       id: "session-1",

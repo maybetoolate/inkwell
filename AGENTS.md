@@ -12,6 +12,12 @@ Rolled out step by step from `anti-slop/todo.md`; the reasoning is in `anti-slop
 - After fixing a bug, or a regression a review catches, suggest the lint rule or test that would have caught it (the incident, what it matches, its message), or say why no check can. Write it only when asked.
 - Scores (react-doctor) are diagnostics, not targets. Don't change code to move a number.
 
+## Toolchain
+
+- Bun 1.4+ runs the dev watcher, tests, and TypeScript scripts (`schema:emit`, `db:migrate`, `db:seed`); CI installs Bun 1.4.5.
+- Node 24 runs the compiled production build and start (`pnpm build`, `pnpm start`).
+- Server decorator metadata comes from `experimentalDecorators` + `emitDecoratorMetadata`, so GraphQL Modules resolves class-token constructor parameters without explicit `@Inject`; keep `@Inject(...)` only for `InjectionToken` parameters such as `DrizzleSqlite`.
+
 Commands:
 
 - `scripts/agent-check.sh`: after-turn hook — changed-files oxlint (`--deny-warnings`), typecheck, unit tests, dead code, and duplicate checks; exits 2 with findings

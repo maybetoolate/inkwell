@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { Injectable } from "graphql-modules";
-import { Inject } from "../di.ts";
 import { Comment } from "../domain/entities/comment.ts";
 import { ForbiddenError, NotFoundError } from "../domain/errors.ts";
 import { CommentContent } from "../domain/value-objects/comment-content.ts";
@@ -28,11 +27,7 @@ export class DefaultCommentService extends CommentService {
   private readonly comments: CommentRepository;
   private readonly posts: PostRepository;
 
-  constructor(
-    @Inject(CommentRepository) comments: CommentRepository,
-    @Inject(PostRepository) posts: PostRepository,
-    @Inject(ServiceEnvironment) environment: ServiceEnvironment,
-  ) {
+  constructor(comments: CommentRepository, posts: PostRepository, environment: ServiceEnvironment) {
     super(environment);
     this.comments = comments;
     this.posts = posts;

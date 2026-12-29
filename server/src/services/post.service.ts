@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { Injectable } from "graphql-modules";
-import { Inject } from "../di.ts";
 import { Post, type UpdatePostInput } from "../domain/entities/post.ts";
 import { ForbiddenError, NotFoundError, ValidationError } from "../domain/errors.ts";
 import { PostContent } from "../domain/value-objects/post-content.ts";
@@ -33,10 +32,7 @@ export abstract class PostService extends ServiceBase {
 export class DefaultPostService extends PostService {
   private readonly posts: PostRepository;
 
-  constructor(
-    @Inject(PostRepository) posts: PostRepository,
-    @Inject(ServiceEnvironment) environment: ServiceEnvironment,
-  ) {
+  constructor(posts: PostRepository, environment: ServiceEnvironment) {
     super(environment);
     this.posts = posts;
   }

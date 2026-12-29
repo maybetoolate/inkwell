@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { Injectable } from "graphql-modules";
-import { Inject } from "../di.ts";
 import type { User } from "../domain/entities/user.ts";
 import { NotFoundError } from "../domain/errors.ts";
 import { UserRepository } from "../repositories/user.repository.ts";
@@ -11,10 +10,7 @@ import { ServiceBase, ServiceEnvironment } from "./service-base.ts";
 export class UserService extends ServiceBase {
   private readonly users: UserRepository;
 
-  constructor(
-    @Inject(UserRepository) users: UserRepository,
-    @Inject(ServiceEnvironment) environment: ServiceEnvironment,
-  ) {
+  constructor(users: UserRepository, environment: ServiceEnvironment) {
     super(environment);
     this.users = users;
   }

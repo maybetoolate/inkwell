@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { Injectable } from "graphql-modules";
-import { Inject } from "../di.ts";
 import { Clock, IdGenerator, Logger } from "./ports.ts";
 
 /** Shared side-effect ports injected into use-case services. */
@@ -10,11 +9,7 @@ export class ServiceEnvironment {
   readonly ids: IdGenerator;
   readonly logger: Logger;
 
-  constructor(
-    @Inject(Clock) clock: Clock,
-    @Inject(IdGenerator) ids: IdGenerator,
-    @Inject(Logger) logger: Logger,
-  ) {
+  constructor(clock: Clock, ids: IdGenerator, logger: Logger) {
     this.clock = clock;
     this.ids = ids;
     this.logger = logger;
