@@ -1,13 +1,17 @@
+import "reflect-metadata";
+import { Inject, Injectable } from "graphql-modules";
 import { eq, inArray } from "drizzle-orm";
 import type { SqliteOrm } from "../../db/index.ts";
 import { user, type UserRow } from "../../db/schema.ts";
+import { DrizzleSqlite } from "../../infrastructure/database/drizzle-sqlite.token.ts";
 import { User } from "../../domain/entities/user.ts";
 import { BaseDrizzleRepository } from "./base.repository.ts";
 import type { UserRepository } from "../user.repository.ts";
 
 /** Drizzle/SQLite adapter for {@link UserRepository}. */
+@Injectable()
 export class DrizzleUserRepository extends BaseDrizzleRepository implements UserRepository {
-  constructor(db: SqliteOrm) {
+  constructor(@Inject(DrizzleSqlite) db: SqliteOrm) {
     super(db);
   }
 

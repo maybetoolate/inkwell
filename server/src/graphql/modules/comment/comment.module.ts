@@ -1,5 +1,7 @@
 import { createModule, gql } from "graphql-modules";
-import { CommentService } from "../../../services/comment.service.ts";
+import { CommentRepository } from "../../../repositories/comment.repository.ts";
+import { DrizzleCommentRepository } from "../../../repositories/drizzle/drizzle-comment.repository.ts";
+import { CommentService, DefaultCommentService } from "../../../services/comment.service.ts";
 import { requireUserId } from "../../context.ts";
 import type { Resolvers } from "./resolvers.ts";
 
@@ -43,4 +45,8 @@ export const commentModule = createModule({
   id: "comments",
   typeDefs,
   resolvers,
+  providers: [
+    { provide: CommentRepository, useClass: DrizzleCommentRepository },
+    { provide: CommentService, useClass: DefaultCommentService },
+  ],
 });

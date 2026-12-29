@@ -1,6 +1,9 @@
+import "reflect-metadata";
+import { Inject, Injectable } from "graphql-modules";
 import { asc, count, eq, inArray } from "drizzle-orm";
 import type { SqliteOrm } from "../../db/index.ts";
 import { comments, type CommentRow } from "../../db/schema.ts";
+import { DrizzleSqlite } from "../../infrastructure/database/drizzle-sqlite.token.ts";
 import { Comment } from "../../domain/entities/comment.ts";
 import { InternalError } from "../../domain/errors.ts";
 import { CommentContent } from "../../domain/value-objects/comment-content.ts";
@@ -8,8 +11,9 @@ import { BaseDrizzleRepository } from "./base.repository.ts";
 import type { CommentRepository } from "../comment.repository.ts";
 
 /** Drizzle/SQLite adapter for {@link CommentRepository}. */
+@Injectable()
 export class DrizzleCommentRepository extends BaseDrizzleRepository implements CommentRepository {
-  constructor(orm: SqliteOrm) {
+  constructor(@Inject(DrizzleSqlite) orm: SqliteOrm) {
     super(orm);
   }
 

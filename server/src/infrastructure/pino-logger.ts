@@ -1,3 +1,5 @@
+import "reflect-metadata";
+import { Injectable } from "graphql-modules";
 import pino, { type Logger as PinoInstance } from "pino";
 import { LOG_LEVEL } from "../env.ts";
 import type { Logger, LogFields } from "../services/ports.ts";
@@ -9,6 +11,7 @@ type LogMethod = "debug" | "info" | "warn" | "error";
  * line carries the service name, level, timestamp, message, and structured
  * fields for log aggregators. Reads `LOG_LEVEL` directly.
  */
+@Injectable({ global: true })
 export class PinoLogger implements Logger {
   private readonly pino: PinoInstance;
 

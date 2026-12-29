@@ -10,7 +10,11 @@ logger.debug("Applying database migrations", { database: database.location });
 await database.migrate();
 logger.debug("Database migrations complete", { database: database.location });
 const seeded = await container.services.seed.seedIfEmpty();
-const app = createApp(runtime);
+const app = createApp({
+  auth: runtime.auth,
+  logger,
+  orm: database.orm,
+});
 
 /**
  * One Hono app exposes both REST (Better Auth) and GraphQL (Yoga) on a single

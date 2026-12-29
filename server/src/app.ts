@@ -1,8 +1,9 @@
+import type { Module } from "graphql-modules";
 import { createYoga } from "graphql-yoga";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { AuthSession } from "./auth.ts";
-import type { Container } from "./container.ts";
+import type { SqliteOrm } from "./db/index.ts";
 import { ALLOWED_ORIGINS } from "./env.ts";
 import { createGraphQL } from "./graphql/application.ts";
 import type { RequestContext } from "./graphql/context.ts";
@@ -19,8 +20,11 @@ export interface AppAuth {
 
 export interface AppDependencies {
   auth: AppAuth;
-  container: Container;
   logger: Logger;
+  /** Runtime-owned Drizzle handle; omit it when every repository provider is overridden. */
+  orm?: SqliteOrm | undefined;
+  /** Override GraphQL modules, e.g. with `mockModule` in tests. */
+  modules?: Module[] | undefined;
 }
 
 /**
@@ -28,8 +32,8 @@ export interface AppDependencies {
  * and network listening live in `main.ts`, so tests can exercise routes and
  * GraphQL with in-memory repositories without opening a port or database.
  */
-export function createApp({ auth, container, logger }: AppDependencies): Hono {
-  const { plugins } = createGraphQL(container);
+export function createApp({ auth, logger, orm, modules }: AppDependencies): Hono {
+  const { plugins } = createGraphQL({ orm, modules });
 
   const yoga = createYoga<{ request: Request }, RequestContext>({
     plugins,

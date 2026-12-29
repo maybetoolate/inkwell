@@ -232,8 +232,12 @@
           {
             "patterns": [
               {
-                "regex": "(?:^|/)(?:infrastructure|db|graphql)(?:[-/]|$)",
-                "message": "Services orchestrate domain objects and repository ports only: do not import infrastructure/, db/, or graphql. Depend on services/ports.ts and repositories/*.repository.ts; wire adapters in runtime.ts and container.ts."
+                "regex": "(?:^|/)(?:infrastructure|db)(?:[-/]|$)",
+                "message": "Services orchestrate domain objects and repository ports only: do not import infrastructure/ or db/. Depend on services/ports.ts and repositories/*.repository.ts; wire adapters in module providers and container.ts."
+              },
+              {
+                "regex": "(?:^|/)graphql(?:/|$)",
+                "message": "Services use GraphQL Modules decorators for constructor DI only and must not import the transport layer under graphql/. Keep orchestration in services/ and wire modules separately."
               },
               {
                 "regex": "(?:^|/)(?:container|runtime|app|auth|env|main)\\.ts$",
@@ -253,7 +257,7 @@
       }
     },
     {
-      // README "GraphQL Modules composes the transport layer": modules resolve services through context.
+      // README "GraphQL Modules composes the transport layer": modules own their class providers.
       "files": ["src/graphql/modules/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
@@ -261,16 +265,16 @@
           {
             "patterns": [
               {
-                "regex": "(?:^|/)(?:infrastructure|db|repositories)(?:/|$)",
-                "message": "GraphQL modules may import services, context, and GraphQL Modules, not infrastructure/, db/, or repositories/. Read services via context.injector and wire adapters in createGraphQL()/runtime.ts."
+                "regex": "(?:^|/)db(?:/|$)",
+                "message": "GraphQL modules register repository/service class providers and shared infrastructure adapters, not db connection/schema code. Import repository ports and Drizzle adapters from repositories/; pass the ORM handle through the DrizzleSqlite token."
               },
               {
                 "regex": "(?:^|/)(?:container|runtime)\\.ts$",
-                "message": "GraphQL modules must not import the composition root (container.ts or runtime.ts). Use the services bound on context.injector and the request context (session, loaders)."
+                "message": "GraphQL modules must not import the composition root (container.ts or runtime.ts). Register their dependencies in module providers and read request context (session, loaders) on context."
               },
               {
                 "regex": "^(?:drizzle-orm|better-sqlite3)(?:/|$)",
-                "message": "GraphQL modules must go through services and repository ports, not drizzle-orm or better-sqlite3; adapters live in repositories/drizzle and infrastructure/."
+                "message": "GraphQL modules must go through repository ports and adapters, not drizzle-orm or better-sqlite3; adapters live in repositories/drizzle and infrastructure/."
               }
             ]
           }

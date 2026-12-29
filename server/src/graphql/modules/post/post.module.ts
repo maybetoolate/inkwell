@@ -1,5 +1,7 @@
 import { createModule, gql } from "graphql-modules";
-import { PostService } from "../../../services/post.service.ts";
+import { DrizzlePostRepository } from "../../../repositories/drizzle/drizzle-post.repository.ts";
+import { PostRepository } from "../../../repositories/post.repository.ts";
+import { DefaultPostService, PostService } from "../../../services/post.service.ts";
 import { requireUserId } from "../../context.ts";
 import type { Resolvers } from "./resolvers.ts";
 
@@ -99,4 +101,8 @@ export const postModule = createModule({
   id: "posts",
   typeDefs,
   resolvers,
+  providers: [
+    { provide: PostRepository, useClass: DrizzlePostRepository },
+    { provide: PostService, useClass: DefaultPostService },
+  ],
 });

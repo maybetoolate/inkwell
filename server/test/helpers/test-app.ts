@@ -1,8 +1,15 @@
+import { testkit } from "graphql-modules";
 import type { AuthSession } from "../../src/auth.ts";
 import { createApp, type AppAuth, type AppDependencies } from "../../src/app.ts";
-import { createContainer } from "../../src/container.ts";
 import { User } from "../../src/domain/entities/user.ts";
-import type { LogFields, Logger } from "../../src/services/ports.ts";
+import { commentModule } from "../../src/graphql/modules/comment/comment.module.ts";
+import { postModule } from "../../src/graphql/modules/post/post.module.ts";
+import { sharedModule } from "../../src/graphql/modules/shared/shared.module.ts";
+import { userModule } from "../../src/graphql/modules/user/user.module.ts";
+import { CommentRepository } from "../../src/repositories/comment.repository.ts";
+import { PostRepository } from "../../src/repositories/post.repository.ts";
+import { UserRepository } from "../../src/repositories/user.repository.ts";
+import { Clock, IdGenerator, Logger, type LogFields } from "../../src/services/ports.ts";
 import { createInMemoryDatabase, type InMemoryDatabase } from "./in-memory-database.ts";
 
 export interface CapturedLog {
@@ -68,6 +75,8 @@ export interface TestHarness {
   session: AuthSession;
 }
 
+const { mockModule } = testkit;
+
 export function createTestHarness(): TestHarness {
   const database = createInMemoryDatabase();
   const user = createTestUser();
@@ -82,12 +91,27 @@ export function createTestHarness(): TestHarness {
   };
 
   let sequence = 0;
-  const container = createContainer(database, {
-    registrar: { register: async () => ({ id: `registered-${++sequence}` }) },
-    clock: { now: () => new Date("2026-01-02T09:00:00.000Z") },
-    ids: { generate: () => `generated-${++sequence}` },
-    logger,
-  });
+  const clock: Clock = { now: () => new Date("2026-01-02T09:00:00.000Z") };
+  const ids: IdGenerator = { generate: () => `generated-${++sequence}` };
+
+  const modules = [
+    mockModule(sharedModule, {
+      providers: [
+        { provide: Clock, useValue: clock, global: true },
+        { provide: IdGenerator, useValue: ids, global: true },
+        { provide: Logger, useValue: logger, global: true },
+      ],
+    }),
+    mockModule(postModule, {
+      providers: [{ provide: PostRepository, useValue: database.repositories.posts, global: true }],
+    }),
+    mockModule(commentModule, {
+      providers: [{ provide: CommentRepository, useValue: database.repositories.comments }],
+    }),
+    mockModule(userModule, {
+      providers: [{ provide: UserRepository, useValue: database.repositories.users }],
+    }),
+  ];
 
   const session = createTestSession();
   const auth: AppAuth = {
@@ -98,7 +122,7 @@ export function createTestHarness(): TestHarness {
     },
   };
 
-  const dependencies: AppDependencies = { auth, container, logger };
+  const dependencies: AppDependencies = { auth, logger, modules };
   return { app: createApp(dependencies), database, logs, session };
 }
 

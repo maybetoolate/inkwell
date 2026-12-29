@@ -12,6 +12,7 @@ import {
 } from "./services/ports.ts";
 import { DefaultPostService, type PostService } from "./services/post.service.ts";
 import { SeedService } from "./services/seed.service.ts";
+import { ServiceEnvironment } from "./services/service-base.ts";
 import { UserService } from "./services/user.service.ts";
 
 interface Services {
@@ -50,6 +51,7 @@ export function createContainer(database: Database, options: ContainerOptions): 
   const clock = options.clock ?? new SystemClock();
   const ids = options.ids ?? new CryptoIdGenerator();
   const logger = options.logger ?? NOOP_LOGGER;
+  const environment = new ServiceEnvironment(clock, ids, logger);
 
   const repositories: Repositories = {
     users: options.repositories?.users ?? database.repositories.users,
@@ -64,15 +66,9 @@ export function createContainer(database: Database, options: ContainerOptions): 
     ids,
     logger,
     services: {
-      users: new UserService(repositories.users, logger),
-      posts: new DefaultPostService(repositories.posts, clock, ids, logger),
-      comments: new DefaultCommentService(
-        repositories.comments,
-        repositories.posts,
-        clock,
-        ids,
-        logger,
-      ),
+      users: new UserService(repositories.users, environment),
+      posts: new DefaultPostService(repositories.posts, environment),
+      comments: new DefaultCommentService(repositories.comments, repositories.posts, environment),
       seed: new SeedService({
         ...repositories,
         registrar: options.registrar,

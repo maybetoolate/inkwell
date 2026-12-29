@@ -1,4 +1,7 @@
 import { createModule, gql } from "graphql-modules";
+import { DrizzleUserRepository } from "../../../repositories/drizzle/drizzle-user.repository.ts";
+import { UserRepository } from "../../../repositories/user.repository.ts";
+import { UserService } from "../../../services/user.service.ts";
 import type { Resolvers } from "./resolvers.ts";
 
 const typeDefs = gql`
@@ -34,4 +37,8 @@ export const userModule = createModule({
   id: "users",
   typeDefs,
   resolvers,
+  providers: [
+    { provide: UserRepository, useClass: DrizzleUserRepository },
+    { provide: UserService, useClass: UserService },
+  ],
 });

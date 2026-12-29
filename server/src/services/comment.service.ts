@@ -1,15 +1,18 @@
+import "reflect-metadata";
+import { Injectable } from "graphql-modules";
+import { Inject } from "../di.ts";
 import { Comment } from "../domain/entities/comment.ts";
 import { ForbiddenError, NotFoundError } from "../domain/errors.ts";
 import { CommentContent } from "../domain/value-objects/comment-content.ts";
 import { CommentRepository } from "../repositories/comment.repository.ts";
 import { PostRepository } from "../repositories/post.repository.ts";
-import { Clock, IdGenerator, Logger } from "./ports.ts";
+import { ServiceBase, ServiceEnvironment } from "./service-base.ts";
 
 /**
- * DI token and contract for the comment use cases. The container supplies the
- * concrete implementation; GraphQL modules inject this class as their token.
+ * DI token and contract for the comment use cases. The comments GraphQL
+ * module binds the concrete implementation and resolvers/loaders inject it.
  */
-export abstract class CommentService {
+export abstract class CommentService extends ServiceBase {
   abstract listByPost(postId: string): Promise<Comment[]>;
   abstract listByPosts(postIds: readonly string[]): Promise<Map<string, Comment[]>>;
   abstract countByPost(postId: string): Promise<number>;
@@ -20,26 +23,19 @@ export abstract class CommentService {
 }
 
 /** Use cases for reading, adding and removing comments. */
+@Injectable({ global: true })
 export class DefaultCommentService extends CommentService {
   private readonly comments: CommentRepository;
   private readonly posts: PostRepository;
-  private readonly clock: Clock;
-  private readonly ids: IdGenerator;
-  private readonly logger: Logger;
 
   constructor(
-    comments: CommentRepository,
-    posts: PostRepository,
-    clock: Clock,
-    ids: IdGenerator,
-    logger: Logger,
+    @Inject(CommentRepository) comments: CommentRepository,
+    @Inject(PostRepository) posts: PostRepository,
+    @Inject(ServiceEnvironment) environment: ServiceEnvironment,
   ) {
-    super();
+    super(environment);
     this.comments = comments;
     this.posts = posts;
-    this.clock = clock;
-    this.ids = ids;
-    this.logger = logger;
   }
 
   override async listByPost(postId: string): Promise<Comment[]> {

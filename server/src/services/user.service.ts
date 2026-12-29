@@ -1,16 +1,22 @@
+import "reflect-metadata";
+import { Injectable } from "graphql-modules";
+import { Inject } from "../di.ts";
 import type { User } from "../domain/entities/user.ts";
 import { NotFoundError } from "../domain/errors.ts";
-import type { UserRepository } from "../repositories/user.repository.ts";
-import type { Logger } from "./ports.ts";
+import { UserRepository } from "../repositories/user.repository.ts";
+import { ServiceBase, ServiceEnvironment } from "./service-base.ts";
 
 /** Read-side user lookups used when resolving authors and the current user. */
-export class UserService {
+@Injectable({ global: true })
+export class UserService extends ServiceBase {
   private readonly users: UserRepository;
-  private readonly logger: Logger;
 
-  constructor(users: UserRepository, logger: Logger) {
+  constructor(
+    @Inject(UserRepository) users: UserRepository,
+    @Inject(ServiceEnvironment) environment: ServiceEnvironment,
+  ) {
+    super(environment);
     this.users = users;
-    this.logger = logger;
   }
 
   async getById(id: string): Promise<User> {

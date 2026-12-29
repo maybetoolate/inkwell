@@ -1,10 +1,13 @@
+import "reflect-metadata";
+import { Injectable } from "graphql-modules";
+import { Inject } from "../di.ts";
 import { Post, type UpdatePostInput } from "../domain/entities/post.ts";
 import { ForbiddenError, NotFoundError, ValidationError } from "../domain/errors.ts";
 import { PostContent } from "../domain/value-objects/post-content.ts";
 import { PostTitle } from "../domain/value-objects/post-title.ts";
 import { Slug } from "../domain/value-objects/slug.ts";
 import { PostRepository } from "../repositories/post.repository.ts";
-import { Clock, IdGenerator, Logger } from "./ports.ts";
+import { ServiceBase, ServiceEnvironment } from "./service-base.ts";
 
 export interface CreatePostInput {
   title: string;
@@ -13,10 +16,10 @@ export interface CreatePostInput {
 }
 
 /**
- * DI token and contract for the post use cases. The container supplies the
- * concrete implementation; GraphQL modules inject this class as their token.
+ * DI token and contract for the post use cases. The posts GraphQL module
+ * binds the concrete implementation and resolvers inject this class token.
  */
-export abstract class PostService {
+export abstract class PostService extends ServiceBase {
   abstract listPublished(): Promise<Post[]>;
   abstract listByAuthor(authorId: string): Promise<Post[]>;
   abstract getVisibleBySlug(slug: string, viewerId?: string | null): Promise<Post | null>;
@@ -26,18 +29,16 @@ export abstract class PostService {
 }
 
 /** Use cases for writing, editing, publishing and reading posts. */
+@Injectable()
 export class DefaultPostService extends PostService {
   private readonly posts: PostRepository;
-  private readonly clock: Clock;
-  private readonly ids: IdGenerator;
-  private readonly logger: Logger;
 
-  constructor(posts: PostRepository, clock: Clock, ids: IdGenerator, logger: Logger) {
-    super();
+  constructor(
+    @Inject(PostRepository) posts: PostRepository,
+    @Inject(ServiceEnvironment) environment: ServiceEnvironment,
+  ) {
+    super(environment);
     this.posts = posts;
-    this.clock = clock;
-    this.ids = ids;
-    this.logger = logger;
   }
 
   override async listPublished(): Promise<Post[]> {

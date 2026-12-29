@@ -20,7 +20,7 @@ test("health endpoint and unknown routes respond without starting a server", asy
   assert.equal(missing.status, 404);
 });
 
-test("GraphQL resolvers use container services, overrides, and logging", async () => {
+test("GraphQL resolvers use module providers, overrides, and logging", async () => {
   const { app, database, logs } = createTestHarness();
 
   const result = await postGraphQL<{
@@ -29,15 +29,15 @@ test("GraphQL resolvers use container services, overrides, and logging", async (
     query: `mutation Create($input: CreatePostInput!) {
       createPost(input: $input) { id slug title published }
     }`,
-    variables: { input: { title: "Container-owned services", content } },
+    variables: { input: { title: "Module-provided services", content } },
     authenticated: true,
   });
 
   assert.equal(result.errors, undefined);
   assert.deepEqual(result.data?.createPost, {
     id: "generated-1",
-    slug: "container-owned-services",
-    title: "Container-owned services",
+    slug: "module-provided-services",
+    title: "Module-provided services",
     published: false,
   });
   assert.equal(database.storedPosts().length, 1);
@@ -48,7 +48,7 @@ test("GraphQL resolvers use container services, overrides, and logging", async (
         entry.message === "Created post" &&
         entry.fields?.postId === "generated-1",
     ),
-    "the container logger should receive service logs",
+    "the injected logger should receive service logs",
   );
 });
 

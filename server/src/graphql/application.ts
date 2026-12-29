@@ -1,13 +1,12 @@
+import "reflect-metadata";
 import { useErrorHandler, useLogger, type Plugin } from "graphql-yoga";
 import { useDataLoader } from "@envelop/dataloader";
 import { useGraphQlJit } from "@envelop/graphql-jit";
-import { createApplication, type Application } from "graphql-modules";
-import type { Container } from "../container.ts";
-import { CommentRepository } from "../repositories/comment.repository.ts";
-import { PostRepository } from "../repositories/post.repository.ts";
+import { createApplication, type Application, type Module } from "graphql-modules";
+import type { SqliteOrm } from "../db/index.ts";
+import { DrizzleSqlite } from "../infrastructure/database/drizzle-sqlite.token.ts";
 import { CommentService } from "../services/comment.service.ts";
-import { Clock, IdGenerator, Logger } from "../services/ports.ts";
-import { PostService } from "../services/post.service.ts";
+import { Logger } from "../services/ports.ts";
 import { UserService } from "../services/user.service.ts";
 import { createGraphQLResponseCache } from "./cache.ts";
 import { graphqlErrorCode } from "./errors.ts";
@@ -23,6 +22,13 @@ import { useGraphQLModulesWithLifecycle } from "./modules-plugin.ts";
 export interface GraphQLRuntime {
   readonly application: Application;
   readonly plugins: Plugin[];
+}
+
+export interface GraphQLOptions {
+  /** Runtime-owned Drizzle handle; omit it when every repository provider is overridden. */
+  orm?: SqliteOrm | undefined;
+  /** Override the composed modules, e.g. with graphql-modules' `mockModule` in tests. */
+  modules?: Module[] | undefined;
 }
 
 interface ExecutionLogArgs {
@@ -68,10 +74,12 @@ function createExecutionLogFn(logger: Logger): typeof console.log {
 }
 
 /**
- * Compose every GraphQL module. The application container is the single
- * composition root for services, repositories and side-effect ports; binding
- * those instances here as values means test overrides and custom adapters
- * flow into every resolver and DataLoader unchanged.
+ * Compose every GraphQL module. Each domain module owns its repository and
+ * service class providers (`useClass`), and `sharedModule` owns the shared
+ * clock/id/logger port bindings. The application only supplies the raw Drizzle
+ * connection as a value token; test overrides replace module providers with
+ * `mockModule`. GraphQL Modules instantiates every singleton provider while
+ * composing the application, so a missing or miswired dependency fails boot.
  *
  * `useLogger` emits execution start/end events through Pino, `useErrorHandler`
  * logs errors across parse/validation/context/execution phases, and each
@@ -89,35 +97,19 @@ function createExecutionLogFn(logger: Logger): typeof console.log {
  * Resolvers throw `DomainError`s directly; `app.ts` passes `maskGraphQLError` to
  * Yoga's `maskedErrors` hook so expected business errors keep their message and
  * `extensions.code` while unexpected errors stay masked. To add a feature, add a
- * `createModule` with its own SDL, providers and resolvers, then list it here
- * (and provide a token if it needs a new service).
+ * `createModule` with its own SDL, providers and resolvers, then list it in
+ * `graphql/modules/index.ts`.
  */
-export function createGraphQL(container: Container): GraphQLRuntime {
-  const { repositories, services, logger } = container;
+export function createGraphQL(options: GraphQLOptions = {}): GraphQLRuntime {
+  const { orm, modules = graphqlModules } = options;
   const application = createApplication({
-    modules: graphqlModules,
-    providers: [
-      { provide: PostService, useValue: services.posts },
-      { provide: CommentService, useValue: services.comments },
-      { provide: UserService, useValue: services.users },
-      { provide: PostRepository, useValue: repositories.posts },
-      { provide: CommentRepository, useValue: repositories.comments },
-      { provide: Clock, useValue: container.clock },
-      { provide: IdGenerator, useValue: container.ids },
-      { provide: Logger, useValue: container.logger },
-    ],
+    modules,
+    providers: orm ? [{ provide: DrizzleSqlite, useValue: orm }] : [],
   });
 
-  // Resolve critical application providers at boot so a missing or miswired
-  // binding fails the composition instead of the first GraphQL request.
-  application.injector.get(PostService);
-  application.injector.get(CommentService);
-  application.injector.get(UserService);
-  application.injector.get(PostRepository);
-  application.injector.get(CommentRepository);
-  application.injector.get(Clock);
-  application.injector.get(IdGenerator);
-  application.injector.get(Logger);
+  const logger = application.injector.get(Logger);
+  const comments = application.injector.get(CommentService);
+  const users = application.injector.get(UserService);
 
   return {
     application,
@@ -136,12 +128,12 @@ export function createGraphQL(container: Container): GraphQLRuntime {
           })),
         });
       }) as unknown as Plugin,
-      useDataLoader("users", () => createUserLoader(services.users)) as unknown as Plugin,
+      useDataLoader("users", () => createUserLoader(users)) as unknown as Plugin,
       useDataLoader("commentsByPost", () =>
-        createCommentsByPostLoader(services.comments),
+        createCommentsByPostLoader(comments),
       ) as unknown as Plugin,
       useDataLoader("commentCountByPost", () =>
-        createCommentCountByPostLoader(services.comments),
+        createCommentCountByPostLoader(comments),
       ) as unknown as Plugin,
       // Must come before the GraphQL Modules lifecycle plugin so the operation
       // controller and ALS frame wrap the JIT executor too.

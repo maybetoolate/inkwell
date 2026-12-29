@@ -1,6 +1,9 @@
+import "reflect-metadata";
+import { Inject, Injectable } from "graphql-modules";
 import { count, desc, eq } from "drizzle-orm";
 import type { SqliteOrm } from "../../db/index.ts";
 import { posts, type PostRow } from "../../db/schema.ts";
+import { DrizzleSqlite } from "../../infrastructure/database/drizzle-sqlite.token.ts";
 import { Post } from "../../domain/entities/post.ts";
 import { InternalError } from "../../domain/errors.ts";
 import { Slug } from "../../domain/value-objects/slug.ts";
@@ -9,9 +12,13 @@ import { PostTitle } from "../../domain/value-objects/post-title.ts";
 import { BaseDrizzleRepository } from "./base.repository.ts";
 import type { PostRepository } from "../post.repository.ts";
 
-/** Drizzle/SQLite adapter for {@link PostRepository}. */
+/**
+ * Drizzle/SQLite adapter for {@link PostRepository}. Global so the comment
+ * module can inject the post repository from its owning module.
+ */
+@Injectable({ global: true })
 export class DrizzlePostRepository extends BaseDrizzleRepository implements PostRepository {
-  constructor(orm: SqliteOrm) {
+  constructor(@Inject(DrizzleSqlite) orm: SqliteOrm) {
     super(orm);
   }
 
